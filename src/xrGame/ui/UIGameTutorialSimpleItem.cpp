@@ -15,6 +15,7 @@
 #include "../../xrScripts/script_engine.h"
 #include "../ai_space.h"
 #include "uiinventorywnd.h"
+#include "../../xrEngine/string_table.h"
 
 extern ENGINE_API BOOL bShowPauseString;
 
@@ -56,7 +57,7 @@ void CUISequenceSimpleItem::Load(CUIXml* xml, int idx)
 	
 	LPCSTR m_snd_name		= xml->Read				("sound",0,""			);
 	if (m_snd_name&&m_snd_name[0]){
-		m_sound.create		(m_snd_name,st_Effect,sg_Undefined);	
+		m_sound.create(m_snd_name, st_Effect, sg_Undefined);
 	}
 	m_time_length			= xml->ReadFlt			("length_sec",0,0		);
 	m_desired_cursor_pos.x	= xml->ReadAttribFlt	("cursor_pos",0,"x",0);
