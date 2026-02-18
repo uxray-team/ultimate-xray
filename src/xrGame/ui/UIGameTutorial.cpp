@@ -14,6 +14,7 @@
 #include "UIPdaWnd.h"
 #include "Actor.h"
 #include "UIInventoryWnd.h"
+#include "UIRadialMenuWeapon.h"
 
 extern ENGINE_API BOOL bShowPauseString;
 
@@ -153,8 +154,8 @@ void CUISequencer::Start(LPCSTR tutor_name)
 	LPCSTR snd_name				= uiXml.Read("sound", 0, "");
 	if (snd_name && snd_name[0])
 	{
-		m_global_sound.create	(snd_name, st_Effect,sg_Undefined);	
-	}
+			m_global_sound.create(snd_name, st_Effect, sg_Undefined);
+		}
 	m_start_lua_function		= uiXml.Read("function_on_start", 0, "");
 	m_stop_lua_function			= uiXml.Read("function_on_stop", 0, "");
 
@@ -456,6 +457,11 @@ bool CUISequencer::ButtonPress(int id)
 			return false;
 		}
 
+		if (CurrentGameUI()->RadialMenuWeapon() && CurrentGameUI()->RadialMenuWeapon()->IsShown())
+		{
+			CurrentGameUI()->HideRadialMenuWeapon();
+			return false;
+		}
 		if (CurrentGameUI()->PdaMenu()->IsShown())
 		{
 			CurrentGameUI()->HidePdaMenu();
