@@ -193,7 +193,7 @@ void CActor::g_cl_CheckControls(u32 mstate_wf, Fvector &vControlAccel, float &Ju
 	if (mstate_wf & mcRStrafe) vControlAccel.x += leftStickThreshold.x;
 	if (mstate_wf & mcLStrafe) vControlAccel.x += leftStickThreshold.x;
 
-	if (mstate_wf & mcAccel)
+	if (pInput->GetControllerMode() && mstate_wf & mcAccel)
 	{
 		vControlAccel.x *= 2.0f;
 		vControlAccel.z *= 2.0f;
