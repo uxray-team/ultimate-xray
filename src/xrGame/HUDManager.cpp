@@ -17,7 +17,6 @@
 #include "PHDebug.h"
 #endif
 #include "../../xrUI/UIFontDefines.h"
-#include "pda_communication.h"
 #include "../../xrUI/UIHelper.h"
 
 extern CUIGameCustom* CurrentGameUI() {return HUD().GetGameUI();}
@@ -209,7 +208,6 @@ void  CHUDManager::RenderUI()
 			pFont->OnRender();
 		}
 	}
-
 }
 
 void CHUDManager::OnEvent(EVENT E, u64 P1, u64 P2)
@@ -293,10 +291,10 @@ void CHUDManager::InitializePauseStatic()
 void CHUDManager::OnScreenResolutionChanged()
 {
 	pUIGame->HideShownDialogs			();
-
-	xr_delete							(pWpnScopeXml);
 	xr_delete							(m_pPauseStatic);
 	InitializePauseStatic				();
+
+	xr_delete							(pWpnScopeXml);
 
 	pUIGame->UnLoad						();
 	pUIGame->Load						();
