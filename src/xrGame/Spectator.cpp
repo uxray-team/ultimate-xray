@@ -677,3 +677,55 @@ void CSpectator::On_LostEntity	()
 {
 	psCamInert = prev_cam_inert_value;
 }
+
+void CSpectator::IR_GamepadUpdateStick(int id, Fvector2 value)
+{
+	if (Remote())
+	{
+		return;
+	}
+
+	game_cl_mp* pMPGame = Game().cast_game_cl_mp();
+	game_PlayerState* PS = Game().local_player;
+	CCameraBase* C = cameras[cam_active];
+	// Left stick
+	switch (id)
+	{
+	case 0:
+	{
+		Fvector vmove = { 0,0,0 };
+		vmove.mad(C->vDirection, m_fTimeDelta * Accel_mul * value.y);
+
+		Fvector right;
+		right.crossproduct(C->vNormal, C->vDirection);
+		vmove.mad(right, m_fTimeDelta * Accel_mul * value.x);
+
+		if (cam_active != eacFreeFly || (pMPGame->Is_Spectator_Camera_Allowed(eacFreeFly) || (PS && PS->testFlag(GAME_PLAYER_FLAG_SPECTATOR))))
+			XFORM().c.add(vmove);
+	}break;
+	// Right stick
+	case 1:
+	{
+		if (g_pGamePersistent->GameType() & eGameIDFreeMP)
+		{
+			return;
+		}
+
+		float scale = (C->f_fov / g_fov) * psGamepadSens * Device.fTimeDelta * psMouseSensScale;
+
+		if (!fis_zero(value.x))
+		{
+			float d = value.x * scale * 8;
+			cameras[cam_active]->Move((d < 0) ? kLEFT : kRIGHT, std::abs(d));
+		}
+
+		if (!fis_zero(value.y))
+		{
+			float d = (psGamepadInvert ? -1 : 1) * value.y * scale * 3.f / 4.f;
+			d *= 8;
+
+			cameras[cam_active]->Move((d > 0) ? kUP : kDOWN, std::abs(d));
+		}
+	}break;
+	}
+}
