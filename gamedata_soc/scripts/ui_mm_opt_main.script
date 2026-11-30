@@ -773,7 +773,6 @@ function options_dialog:OnElementSetSelected(curTab, eltIndex, on)
 			if period > 500 then
 				period = 0
 			end
-			SemiLog("! period: "..period)
 			action_repeaters():ChangePeriod(self, key_bindings.kUI_LEFT, period)
 			action_repeaters():ChangePeriod(self, key_bindings.kUI_RIGHT, period)
 		end
