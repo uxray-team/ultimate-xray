@@ -3,6 +3,7 @@
 
 #include "UIStatic.h"
 #include "../xrEngine/line_edit_control.h"
+#include "UIGamepadKeyboard.h"
 
 class UI_API CUICustomEdit : 
 	public CUIStatic
@@ -41,7 +42,7 @@ public:
 			
 			void	SetPasswordMode	(bool mode = true);
 			void	SetPlaceholder	(const char* stId, bool blink = false);
-			void	ShowOnScreenKeyboard();
+			void	ShowOnScreenKeyboard(CUIGamepadKeyboard::OSKMode mode = CUIGamepadKeyboard::default_mode);
 
 	virtual CUIWindow* ui_cast_window() { return this; }
 	virtual CUIStatic* ui_cast_static() { return this; }

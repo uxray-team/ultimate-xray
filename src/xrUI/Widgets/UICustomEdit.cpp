@@ -6,7 +6,6 @@
 
 #include "../../xrEngine/line_edit_control.h"
 #include "../../xrEngine/xr_input.h"
-#include "UIGamepadKeyboard.h"
 
 CUICustomEdit::CUICustomEdit()
 {
@@ -361,10 +360,10 @@ void CUICustomEdit::CaptureFocus(bool bCapture)
 	m_bInputFocus = bCapture; 
 }
 
-void CUICustomEdit::ShowOnScreenKeyboard()
+void CUICustomEdit::ShowOnScreenKeyboard(CUIGamepadKeyboard::OSKMode mode)
 {
-	GetGamepadKeyboardInstance()->AttachToCustomEdit(this);
-	GetGamepadKeyboardInstance()->ShowDialog(false);
+	GetGamepadKeyboardInstance(mode)->AttachToCustomEdit(this);
+	GetGamepadKeyboardInstance(mode)->ShowDialog(false);
 	CaptureFocus(true);
 }
 

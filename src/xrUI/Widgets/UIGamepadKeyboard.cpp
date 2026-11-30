@@ -90,10 +90,24 @@ void CUIOSKButton::Update()
 #define OSK_INITIAL_DELAY 200
 #define OSK_PERIOD 100
 /////////////////////////////////
-CUIGamepadKeyboard::CUIGamepadKeyboard()
+CUIGamepadKeyboard::CUIGamepadKeyboard(OSKMode mode)
 {
+	m_keyboard_mode = mode;
+	shared_str xml_name = "on_screen_keyboard.xml";
+	switch (mode)
+	{
+		case numpad_mode:
+		{
+			xml_name = "on_screen_keyboard_numpad.xml";
+			break;
+		}
+		default:
+		{
+			break;
+		}
+	}
 	CUIXml xml;
-	xml.Load(CONFIG_PATH, UI_PATH, "on_screen_keyboard.xml");
+	xml.Load(CONFIG_PATH, UI_PATH, xml_name.c_str());
 
 	CUIXmlInit::InitWindow(xml, "main", 0, this);
 
@@ -296,6 +310,10 @@ bool CUIGamepadKeyboard::OnGamepadKeyAction(int id, EUIMessages gamepad_action)
 		}
 		else if (is_binded(kUI_TAB_SECONDARY_LEFT, id))
 		{
+			if (m_keyboard_mode == numpad_mode)
+			{
+				return true;
+			}
 			m_capitalized = !m_capitalized;
 			m_capitalized_button_held = true;
 			m_custom_edit->ForceCapitalize(m_capitalized);
@@ -318,6 +336,10 @@ bool CUIGamepadKeyboard::OnGamepadKeyAction(int id, EUIMessages gamepad_action)
 		}
 		else if (is_binded(kUI_ACTION_2, id))
 		{
+			if (m_keyboard_mode == numpad_mode)
+			{
+				return true;
+			}
 			ActionRepeaters()->SetActionStarted(this, kUI_ACTION_2);
 			m_custom_edit->CaptureFocus(true);
 			m_custom_edit->OnKeyboardAction(SDL_SCANCODE_SPACE, WINDOW_KEY_PRESSED);
@@ -326,6 +348,10 @@ bool CUIGamepadKeyboard::OnGamepadKeyAction(int id, EUIMessages gamepad_action)
 		}
 		else if (is_binded(kACTORMENU_ACTION, id))
 		{
+			if (m_keyboard_mode == numpad_mode)
+			{
+				return true;
+			}
 			ChangeInputLanguage();
 			GetSoundsSharedInstance()->PlayAcceptSound();
 			return true;
@@ -599,12 +625,15 @@ bool CUIGamepadKeyboard::OnMouseAction(float x, float y, EUIMessages mouse_actio
 	return inherited::OnMouseAction(x, y, mouse_action);
 }
 
-CUIGamepadKeyboard* g_GamepadKeyboard = nullptr;
-UI_API CUIGamepadKeyboard* GetGamepadKeyboardInstance()
+xr_vector<CUIGamepadKeyboard*> g_GamepadKeyboard;
+UI_API CUIGamepadKeyboard* GetGamepadKeyboardInstance(CUIGamepadKeyboard::OSKMode mode)
 {
-	if (!g_GamepadKeyboard)
+	if (g_GamepadKeyboard.empty())
 	{
-		g_GamepadKeyboard = new CUIGamepadKeyboard();
+		for (int i = 0; i < CUIGamepadKeyboard::mode_count; i++)
+		{
+			g_GamepadKeyboard.push_back(new CUIGamepadKeyboard((CUIGamepadKeyboard::OSKMode)i));
+		}
 	}
-	return g_GamepadKeyboard;
+	return g_GamepadKeyboard[mode];
 }

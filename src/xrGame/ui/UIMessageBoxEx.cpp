@@ -131,6 +131,16 @@ bool CUIMessageBoxEx::OnGamepadKeyAction(int id, EUIMessages gamepad_action)
 				m_pMessageBox->OnYesOk();
 				return true;
 			}
+			case kUI_ACTION_1:
+			{
+				m_pMessageBox->CallOSKForBottomEditBox();
+				return true;
+			}
+			case kUI_ACTION_2:
+			{
+				m_pMessageBox->CallOSKForTopEditBox();
+				return true;
+			}
 			case kUI_BACK:
 			{
 				GetSoundsSharedInstance()->PlayDeclineSound();

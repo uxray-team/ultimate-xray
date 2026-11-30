@@ -4,7 +4,7 @@
 //	Author		: St4lker0k765
 //	Description : On-screen keyboard for gamepad
 ////////////////////////////////////////////////////////////////////////////
-
+#pragma once
 #include "UIDialogWnd.h"
 #include "UIWndCallback.h"
 #include "UI3tButton.h"
@@ -58,11 +58,18 @@ protected:
 	void UpdateSelector();
 	CUIOSKButton* GetButtonAt(const Ivector2& pos);
 public:
+	enum OSKMode
+	{
+		default_mode,
+		numpad_mode,
+		mode_count
+	};
+	OSKMode m_keyboard_mode = default_mode;
 	CUICustomEdit* m_custom_edit = nullptr;
 	bool m_capitalized = false;
 	bool m_capitalized_button_held = false;
 
-	CUIGamepadKeyboard();
+	CUIGamepadKeyboard(OSKMode mode);
 	virtual ~CUIGamepadKeyboard();
 
 	CUIOSKButton* InitOSKButton(CUIXml& xml, const char* ui_path, int node_index);
@@ -82,4 +89,4 @@ public:
 	virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action);
 };
 
-extern UI_API CUIGamepadKeyboard* GetGamepadKeyboardInstance();
+extern UI_API CUIGamepadKeyboard* GetGamepadKeyboardInstance(CUIGamepadKeyboard::OSKMode mode);
