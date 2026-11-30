@@ -488,7 +488,10 @@ void CMainMenu::OnRenderPPUI_main	()
 	pCGameFont->SetHeight(0.022f);
 	pCGameFont->SetColor(0xFFF5F5DC);
 
-	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - pCGameFont->GetHeight()), "%s " _VER " Branch[" _BRANCH "] Hash[" _HASH "] Platform [%s]", "Ultimate X-Ray", EngineExternal().GetCurrentPlatformFullName());
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 4)), "Ultimate X-Ray " _VER);
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 3)), "\nBranch[" _BRANCH "]");
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 2)), "Hash[" _HASH "]");
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - pCGameFont->GetHeight()), "Platform [%s]", EngineExternal().GetCurrentPlatformFullName());
 	pCGameFont->OnRender();
 }
 
