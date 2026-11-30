@@ -3,6 +3,7 @@
 #include "../../xrUI/UIXmlInit.h"
 #include "../../xrUI/Widgets/UI3tButton.h"
 #include "../../xrUI/Widgets/UIEditBox.h"
+#include "../../xrUI/Widgets/UISoundsShared.h"
 
 CUIMessageBox::CUIMessageBox()
 {
@@ -453,4 +454,53 @@ void CUIMessageBox::SetPasswordMode(bool b)
 		m_UIEditPass->Show(b);
 	if(m_UIStaticPass)
 		m_UIStaticPass->Show(b);
+}
+
+void CUIMessageBox::CallOSKForTopEditBox()
+{
+	switch (GetBoxStyle())
+	{
+		case MESSAGEBOX_DIRECT_IP:
+		{
+			GetSoundsSharedInstance()->PlayAcceptSound();
+			m_UIEditHost->ShowOnScreenKeyboard();
+			break;
+		}
+		case MESSAGEBOX_RA_LOGIN:
+		case MESSAGEBOX_PASSWORD:
+		{
+			GetSoundsSharedInstance()->PlayAcceptSound();
+			m_UIEditUserPass->ShowOnScreenKeyboard();
+			break;
+		}
+		case MESSAGEBOX_YES_NO_COPY:
+		{
+			GetSoundsSharedInstance()->PlayAcceptSound();
+			m_UIEditURL->ShowOnScreenKeyboard();
+			break;
+		}
+		default:
+		{
+			break;
+		}
+	}
+}
+
+void CUIMessageBox::CallOSKForBottomEditBox()
+{
+	switch (GetBoxStyle())
+	{
+		case MESSAGEBOX_DIRECT_IP:
+		case MESSAGEBOX_PASSWORD:
+		case MESSAGEBOX_RA_LOGIN:
+		{
+			GetSoundsSharedInstance()->PlayAcceptSound();
+			m_UIEditPass->ShowOnScreenKeyboard();
+			break;
+		}
+		default:
+		{
+			break;
+		}
+	}
 }
