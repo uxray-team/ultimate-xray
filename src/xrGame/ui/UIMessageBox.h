@@ -51,6 +51,9 @@ public:
 	virtual CUIWindow* ui_cast_window() { return this; }
 	virtual CUIStatic* ui_cast_static() { return this; }
 
+	void CallOSKForTopEditBox();
+	void CallOSKForBottomEditBox();
+
 protected:
 	xr_string	m_ret_val;
 	CUI3tButton* m_UIButtonYesOk;
