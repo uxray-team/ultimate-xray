@@ -21,7 +21,7 @@
 #include "DemoInfo_Loader.h"
 
 #include "ui/UICDkey.h"
-
+#include "../xrUI/UIFontDefines.h"
 #include "object_broker.h"
 
 #include "../xrCore/discord/discord.h"
@@ -68,7 +68,7 @@ CMainMenu*	MainMenu()	{return (CMainMenu*)g_pGamePersistent->m_pMainMenu; };
 
 CMainMenu::CMainMenu	()
 {
-	pCGameFont = g_FontManager->GetFont("ui_font_console");
+	pCGameFont = g_FontManager->GetFont(GRAFFITI19_FONT_NAME);
 
 	m_Flags.zero					();
 	m_startDialog					= nullptr;
@@ -488,10 +488,10 @@ void CMainMenu::OnRenderPPUI_main	()
 	pCGameFont->SetHeight(0.022f);
 	pCGameFont->SetColor(0xFFF5F5DC);
 
-	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 4)), "Ultimate X-Ray " _VER);
-	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 3)), "\nBranch[" _BRANCH "]");
-	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 2)), "Hash[" _HASH "]");
-	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - pCGameFont->GetHeight()), "Platform [%s]", EngineExternal().GetCurrentPlatformFullName());
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 5) - (pCGameFont->GetLineSpacing() * 3)), "Ultimate X-Ray " _VER);
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 4) - (pCGameFont->GetLineSpacing() * 2)), "Branch[" _BRANCH "]");
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 3) - pCGameFont->GetLineSpacing()), "Hash[" _HASH "]");
+	pCGameFont->Out(Device.TargetWidth - pCGameFont->GetHeight(), (Device.TargetHeight - (pCGameFont->GetHeight() * 2)), "Platform [%s]", EngineExternal().GetCurrentPlatformFullName());
 	pCGameFont->OnRender();
 }
 
