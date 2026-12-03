@@ -460,9 +460,16 @@ void CUINewsItemWnd::SetupLegacy(GAME_NEWS_DATA& newsData)
 	if (!_uiCaption && newsData.m_type == GAME_NEWS_DATA::eTalk)
 	{
 		outText = "#";
-		outText += newsData.news_caption.c_str();
+		if (strstr(newsData.news_caption.c_str(), ":lname_"))
+		{
+			outText += TranslateName(newsData.news_caption.c_str());
+		}
+		else
+		{
+			outText += newsData.news_caption.c_str();
+		}
 		outText += "# >> ";
-		outText += xr_string(newsData.news_text.c_str()).substr(19);
+		outText += xr_string(newsData.news_text.c_str()).substr(19); // length for initial 
 	}
 	_uiText->SetText(g_pStringTable->ParseStringFromScript(outText.c_str()).c_str());
 	_uiText->AdjustHeightToText();
