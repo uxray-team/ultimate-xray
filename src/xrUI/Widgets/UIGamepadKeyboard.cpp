@@ -524,6 +524,9 @@ void CUIGamepadKeyboard::AttachToCustomEdit(CUICustomEdit* edit)
 	edit->GetAbsolutePos(pos);
 	pos.y += edit->GetHeight();
 	SetWndPos(pos);
+
+	GetButtonAt(m_active)->SetHighlighted(false);
+	m_active.set(0, 0);
 }
 
 void CUIGamepadKeyboard::Update()
