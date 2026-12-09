@@ -39,7 +39,10 @@ public:
 	virtual void Update();
 };
 
-class UI_API CUIGamepadKeyboard : public CUIDialogWnd, public CUIWndCallback
+class UI_API CUIGamepadKeyboard : 
+	public CUIDialogWnd, 
+	public CUIWndCallback,
+	public CDeviceResetNotifier
 {
 private:
 	typedef CUIDialogWnd inherited;
@@ -87,6 +90,9 @@ public:
 	virtual bool OnGamepadKeyAction(int id, EUIMessages gamepad_action);
 	virtual bool OnGamepadKeyHold(int id);
 	virtual bool OnMouseAction(float x, float y, EUIMessages mouse_action);
+
+	void ResetOSK();
+	virtual void OnDeviceReset();
 };
 
 extern UI_API CUIGamepadKeyboard* GetGamepadKeyboardInstance(CUIGamepadKeyboard::OSKMode mode);
