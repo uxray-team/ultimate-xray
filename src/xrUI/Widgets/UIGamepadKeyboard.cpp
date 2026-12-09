@@ -523,6 +523,12 @@ void CUIGamepadKeyboard::AttachToCustomEdit(CUICustomEdit* edit)
 	Fvector2 pos;
 	edit->GetAbsolutePos(pos);
 	pos.y += edit->GetHeight();
+	// do not let keyboard go out of screen bounds
+	R_ASSERT2(m_background, "trying to attach on-screen keyboard without proper initialization");
+	if (pos.x + m_background->GetWidth() > UI_BASE_WIDTH)
+	{
+		pos.x = UI_BASE_WIDTH - m_background->GetWidth();
+	}
 	SetWndPos(pos);
 
 	GetButtonAt(m_active)->SetHighlighted(false);
