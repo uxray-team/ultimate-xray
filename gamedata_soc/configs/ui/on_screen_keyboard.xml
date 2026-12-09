@@ -1,10 +1,8 @@
 <w>
-	<main x="0" y="0" width="500" height="160"/>
+	<main x="0" y="0" width="525" height="160"/>
 	
-	<background x="0" y="0" width="400" height="160" stretch="1">
-		<auto_framewindow x="-5" y="0" width="400" height="160">
-			<texture>ui_tablist_textbox</texture>
-		</auto_framewindow>
+	<background x="-5" y="0" width="525" height="160">
+		<texture>ui_tablist_textbox</texture>
 	</background>
 	
 	<!-- Default (English) lang -->
