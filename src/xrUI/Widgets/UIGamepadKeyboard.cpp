@@ -93,18 +93,34 @@ void CUIOSKButton::Update()
 CUIGamepadKeyboard::CUIGamepadKeyboard(OSKMode mode)
 {
 	m_keyboard_mode = mode;
+	ResetOSK();
+
+	ActionRepeaters()->Register(this, kUI_TAB_LEFT, OSK_INITIAL_DELAY, OSK_PERIOD);
+	ActionRepeaters()->Register(this, kUI_TAB_RIGHT, OSK_INITIAL_DELAY, OSK_PERIOD);
+
+	ActionRepeaters()->Register(this, kUI_LEFT, OSK_INITIAL_DELAY, OSK_PERIOD);
+	ActionRepeaters()->Register(this, kUI_RIGHT, OSK_INITIAL_DELAY, OSK_PERIOD);
+	ActionRepeaters()->Register(this, kUI_UP, OSK_INITIAL_DELAY, OSK_PERIOD);
+	ActionRepeaters()->Register(this, kUI_DOWN, OSK_INITIAL_DELAY, OSK_PERIOD);
+
+	ActionRepeaters()->Register(this, kUI_ACTION_1, OSK_INITIAL_DELAY, OSK_PERIOD);
+	ActionRepeaters()->Register(this, kUI_ACTION_2, OSK_INITIAL_DELAY, OSK_PERIOD);
+}
+
+void CUIGamepadKeyboard::ResetOSK()
+{
 	shared_str xml_name = "on_screen_keyboard.xml";
-	switch (mode)
+	switch (m_keyboard_mode)
 	{
-		case numpad_mode:
-		{
-			xml_name = "on_screen_keyboard_numpad.xml";
-			break;
-		}
-		default:
-		{
-			break;
-		}
+	case numpad_mode:
+	{
+		xml_name = "on_screen_keyboard_numpad.xml";
+		break;
+	}
+	default:
+	{
+		break;
+	}
 	}
 	CUIXml xml;
 	xml.Load(CONFIG_PATH, UI_PATH, xml_name.c_str());
@@ -159,16 +175,6 @@ CUIGamepadKeyboard::CUIGamepadKeyboard(OSKMode mode)
 	m_current_language_idx = layoutCount - 1;
 	ChangeInputLanguage();
 
-	ActionRepeaters()->Register(this, kUI_TAB_LEFT, OSK_INITIAL_DELAY, OSK_PERIOD);
-	ActionRepeaters()->Register(this, kUI_TAB_RIGHT, OSK_INITIAL_DELAY, OSK_PERIOD);
-
-	ActionRepeaters()->Register(this, kUI_LEFT, OSK_INITIAL_DELAY, OSK_PERIOD);
-	ActionRepeaters()->Register(this, kUI_RIGHT, OSK_INITIAL_DELAY, OSK_PERIOD);
-	ActionRepeaters()->Register(this, kUI_UP, OSK_INITIAL_DELAY, OSK_PERIOD);
-	ActionRepeaters()->Register(this, kUI_DOWN, OSK_INITIAL_DELAY, OSK_PERIOD);
-
-	ActionRepeaters()->Register(this, kUI_ACTION_1, OSK_INITIAL_DELAY, OSK_PERIOD);
-	ActionRepeaters()->Register(this, kUI_ACTION_2, OSK_INITIAL_DELAY, OSK_PERIOD);
 }
 
 CUIGamepadKeyboard::~CUIGamepadKeyboard()
@@ -632,6 +638,22 @@ bool CUIGamepadKeyboard::OnMouseAction(float x, float y, EUIMessages mouse_actio
 	}
 
 	return inherited::OnMouseAction(x, y, mouse_action);
+}
+
+void CUIGamepadKeyboard::OnDeviceReset()
+{
+	for (u8 id = 0; id < LanguageNames.size(); id++)
+	{
+		for (xr_vector<CUIOSKButton*> vec : ButtonRows[LanguageNames[id]])
+		{
+			vec.clear();
+		}
+		ButtonRows[LanguageNames[id]].clear();
+	}
+	LanguageNames.clear();
+	m_current_language_idx = u8(-1);
+	DetachAll();
+	ResetOSK();
 }
 
 xr_vector<CUIGamepadKeyboard*> g_GamepadKeyboard;
