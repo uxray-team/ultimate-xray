@@ -11,10 +11,12 @@ function mp_options:__finalize()
 end
 
 function mp_options:InitControls(x, y, xml, handler)
-
+	self.handler = handler
 	self:SetAutoDelete	(true)
 	xml:InitWindow			("tab_options:main", 0, self)
 	
+	self.default_text_color = xml:GetColor("tab_options:default_color", 0)
+	self.selection_text_color = xml:GetColor("tab_options:selection_color", 0)
 	self.bk = xml:InitFrame("frame", self, false)
 	xml:InitFrame("tab_options:frame_1", self, false)
 	xml:InitFrame("tab_options:frame_2", self, false)
@@ -27,65 +29,91 @@ function mp_options:InitControls(x, y, xml, handler)
 	xml:InitFrameLine("tab_options:cap_server_list",		self)
 	xml:InitFrameLine("tab_options:cap_weather_options",	self)
 	xml:InitFrameLine("tab_options:cap_spectator_options",	self)
-	xml:InitStatic("tab_options:cap_damage_block",		self)
-	xml:InitStatic("tab_options:cap_artreturn_time",	self)
-
-	xml:InitStatic("tab_options:cap_friendly_fire",		self)
-	xml:InitStatic("tab_options:cap_frag_limit",		self)
-	xml:InitStatic("tab_options:cap_time_limit",		self)
-	xml:InitStatic("tab_options:cap_artefact_stay",		self)
-	xml:InitStatic("tab_options:cap_artefact_num",		self)
-	xml:InitStatic("tab_options:cap_anomaly_time",		self)
-	xml:InitStatic("tab_options:cap_warm_up_time",		self)
-	xml:InitStatic("tab_options:cap_artefact_delay",	self)
-	xml:InitStatic("tab_options:cap_starting_weather",	self)
-	xml:InitStatic("tab_options:cap_rate_of_change",	self)
-	xml:InitStatic("tab_options:cap_max_ping",	self)
 	
+	self.focusList = {}
 	handler.check_public_server			= xml:InitCheck("tab_options:check_public_server", 			self)
-	handler.check_spectator				= xml:InitCheck("tab_options:check_spectator",				self)
-	handler.check_allow_voting			= xml:InitCheck("tab_options:check_allow_voting",			self)
+	handler.spin_friendly_fire			= xml:InitSpinFlt("tab_options:spin_friendly_fire",			self)
+	handler.spin_friendly_fire.title	= xml:InitStatic("tab_options:cap_friendly_fire",			self)
+	handler.spin_weather				= xml:InitComboBox("tab_options:spin_weather",				self)
+	handler.spin_weather.title			= xml:InitStatic("tab_options:cap_starting_weather",		self)
+	table.insert(self.focusList, { handler.check_public_server, handler.spin_friendly_fire, handler.spin_weather })
+	
 	handler.spin_max_ping				= xml:InitSpinNum("tab_options:spin_max_ping",				self)
+	handler.spin_max_ping.title			= xml:InitStatic("tab_options:cap_max_ping",				self)
+	handler.spin_frag_limit				= xml:InitSpinNum("tab_options:spin_frag_limit",			self)
+	handler.spin_frag_limit.title		= xml:InitStatic("tab_options:cap_frag_limit",				self)
+	handler.spin_rate_of_change			= xml:InitSpinFlt("tab_options:spin_rate_of_change",		self)
+	handler.spin_rate_of_change.title	= xml:InitStatic("tab_options:cap_rate_of_change",			self)
+	table.insert(self.focusList, { handler.spin_max_ping, handler.spin_frag_limit, handler.spin_rate_of_change })
 	
-	
-	handler.check_damage_block			= xml:InitCheck("tab_options:check_damage_block",			self)
-	handler.check_auto_team_balance		= xml:InitCheck("tab_options:check_auto_team_balance",		self)
-	handler.check_auto_team_swap		= xml:InitCheck("tab_options:check_auto_team_swap",			self)
-	handler.check_friendly_indicators	= xml:InitCheck("tab_options:check_friendly_indicators",	self)
-	handler.check_friendly_names		= xml:InitCheck("tab_options:check_friendly_names",			self)
-	handler.check_no_anmalies			= xml:InitCheck("tab_options:check_no_anmalies",			self)
-	
+	handler.check_spectator				= xml:InitCheck("tab_options:check_spectator",				self)
+	handler.spin_time_limit				= xml:InitSpinNum("tab_options:spin_time_limit",			self)
+	handler.spin_time_limit.title		= xml:InitStatic("tab_options:cap_time_limit",				self)
 	handler.check_spec_teamonly			= xml:InitCheck("tab_options:check_spec_teamonly",			self)
+	table.insert(self.focusList, { handler.check_spectator, handler.spin_time_limit, handler.check_spec_teamonly })
+	
+	handler.spin_spectator				= xml:InitSpinNum("tab_options:spin_spectator",				self)
+	handler.spin_spectator.title		= xml:InitStatic("tab_options:cap_spectator",				self)
+	handler.spin_artefact_stay			= xml:InitSpinNum("tab_options:spin_artefact_stay",			self)
+	handler.spin_artefact_stay.title	= xml:InitStatic("tab_options:cap_artefact_stay",			self)
 	handler.check_spec_freefly			= xml:InitCheck("tab_options:check_spec_freefly",			self)
+	table.insert(self.focusList, { handler.spin_spectator, handler.spin_artefact_stay, handler.check_spec_freefly })
+
+	handler.check_allow_voting			= xml:InitCheck("tab_options:check_allow_voting",			self)
+	handler.spin_artefacts_num			= xml:InitSpinNum("tab_options:spin_artefacts_num",			self)
+	handler.spin_artefacts_num.title	= xml:InitStatic("tab_options:cap_artefact_num",			self)
 	handler.check_spec_firsteye			= xml:InitCheck("tab_options:check_spec_firsteye",			self)
-	handler.check_spec_lookat			= xml:InitCheck("tab_options:check_spec_lookat",			self)
-	handler.check_spec_freelook			= xml:InitCheck("tab_options:check_spec_freelook",			self)	
+	table.insert(self.focusList, { handler.check_allow_voting, handler.spin_artefacts_num, handler.check_spec_firsteye })
 	
 	handler.tab_respawn					= xml:InitTab("tab_options:radio_tab_respawn_options",		self)
-	-- spin boxes
-	handler.spin_friendly_fire			= xml:InitSpinFlt("tab_options:spin_friendly_fire",			self)
-	handler.spin_artefacts_num			= xml:InitSpinNum("tab_options:spin_artefacts_num",			self)
-	handler.spin_spectator				= xml:InitSpinNum("tab_options:spin_spectator",				self)
+	handler.spin_artefact_delay			= xml:InitSpinNum("tab_options:spin_artefact_delay",		self)
+	handler.spin_artefact_delay.title	= xml:InitStatic("tab_options:cap_artefact_delay",			self)
+	handler.check_spec_lookat			= xml:InitCheck("tab_options:check_spec_lookat",			self)
+	table.insert(self.focusList, { handler.tab_respawn:GetButtonById("forcerespawn"), handler.spin_artefact_delay, handler.check_spec_lookat })
+	
 	handler.spin_force_respawn			= xml:InitSpinNum("tab_options:spin_force_respawn", 		self)
+	handler.spin_force_respawn.title	= xml:InitStatic("tab_options:cap_force_respawn",			self)
+	handler.check_pda_hunt				= xml:InitCheck("tab_options:check_pda_hunt",				self)	
+	handler.check_spec_freelook			= xml:InitCheck("tab_options:check_spec_freelook",			self)	
+	table.insert(self.focusList, { handler.spin_force_respawn, handler.check_pda_hunt, handler.check_spec_freelook })
+
+	handler.check_auto_team_balance		= xml:InitCheck("tab_options:check_auto_team_balance",		self)
+	table.insert(self.focusList, { handler.tab_respawn:GetButtonById("reinforcement"), handler.check_auto_team_balance, nil })
+	
 	handler.spin_reinforcement 			= xml:InitSpinNum("tab_options:spin_reinforcement", 		self)
+	handler.spin_reinforcement.title	= xml:InitStatic("tab_options:cap_reinforcement",			self)
+	handler.check_auto_team_swap		= xml:InitCheck("tab_options:check_auto_team_swap",			self)
+	table.insert(self.focusList, { handler.spin_reinforcement, handler.check_auto_team_swap, nil })
+
+	handler.check_friendly_indicators	= xml:InitCheck("tab_options:check_friendly_indicators",	self)
+	table.insert(self.focusList, { handler.tab_respawn:GetButtonById("artefactcapture"), handler.check_friendly_indicators, nil })
 
 	handler.spin_damage_block			= xml:InitSpinNum("tab_options:spin_damage_block",			self)
-	handler.spin_artreturn_time			= xml:InitSpinNum("tab_options:spin_artreturn_time",		self)
-	handler.check_activated_return		= xml:InitCheck("tab_options:check_activated_return",		self)
-	handler.spin_frag_limit				= xml:InitSpinNum("tab_options:spin_frag_limit",			self)
-	handler.spin_time_limit				= xml:InitSpinNum("tab_options:spin_time_limit",			self)
-	handler.spin_artefact_stay			= xml:InitSpinNum("tab_options:spin_artefact_stay",			self)
-	handler.spin_artefact_delay			= xml:InitSpinNum("tab_options:spin_artefact_delay",		self)
-	handler.spin_anomaly_time			= xml:InitSpinNum("tab_options:spin_anomaly_time",			self)
-	handler.spin_warm_up_time			= xml:InitSpinNum("tab_options:spin_warm_up_time",			self)
+	handler.spin_damage_block.title		= xml:InitStatic("tab_options:cap_damage_block",			self)
+	handler.check_friendly_names		= xml:InitCheck("tab_options:check_friendly_names",			self)
+	table.insert(self.focusList, { handler.spin_damage_block, handler.check_friendly_names, nil })
 
-	handler.check_pda_hunt				= xml:InitCheck("tab_options:check_pda_hunt",				self)	
+	handler.check_damage_block			= xml:InitCheck("tab_options:check_damage_block",			self)
+	handler.check_no_anmalies			= xml:InitCheck("tab_options:check_no_anmalies",			self)
+	table.insert(self.focusList, { handler.check_damage_block, handler.check_no_anmalies, nil })
 	
-	handler.spin_rate_of_change			= xml:InitSpinFlt("tab_options:spin_rate_of_change",		self)
+	handler.spin_artreturn_time			= xml:InitSpinNum("tab_options:spin_artreturn_time",		self)
+	handler.spin_artreturn_time.title	= xml:InitStatic("tab_options:cap_artreturn_time",			self)
+	handler.spin_anomaly_time			= xml:InitSpinNum("tab_options:spin_anomaly_time",			self)
+	handler.spin_anomaly_time.title		= xml:InitStatic("tab_options:cap_anomaly_time",			self)
+	table.insert(self.focusList, { handler.spin_artreturn_time, handler.spin_anomaly_time, nil })
 	
-	handler.spin_weather				= xml:InitComboBox("tab_options:spin_weather",				self)
-	
+	handler.check_activated_return		= xml:InitCheck("tab_options:check_activated_return",		self)
+	handler.spin_warm_up_time			= xml:InitSpinNum("tab_options:spin_warm_up_time",			self)
+	handler.spin_warm_up_time.title		= xml:InitStatic("tab_options:cap_warm_up_time",			self)
+	table.insert(self.focusList, { handler.check_activated_return, handler.spin_warm_up_time, nil })
+		
 	handler.check_spectator:SetDependControl(handler.spin_spectator)
+	
+	self.focusIndex = {x=1, y=1}
+	self.curBtn = self.focusList[1][1]
+	self.curBtn:SetHighlighted(true)
+
 end
 
 function mp_options:SetGameMode(mode, handler)
@@ -179,4 +207,220 @@ function mp_options:SetGameMode(mode, handler)
 	end
 end
 
+
+function mp_options:TryOffsetSelector(xx, yy, canLoop)
+
+	newx = self.focusIndex.x
+	newy = self.focusIndex.y
+		
+	-- only allow strict v/h motion
+	if xx == 0 then
+		newy = newy + yy
+		if newy < 1 then
+			if canLoop then
+				newy = #self.focusList
+			else
+				return false
+			end
+		elseif newy > #self.focusList then
+			if canLoop then
+				newy = 1
+			else
+				return false
+			end
+		end	
+	elseif yy == 0 then
+		newx = newx + xx
+		if newx > #self.focusList[self.focusIndex.y] then
+			if canLoop then
+				newx = 1
+			else
+				return false
+			end
+		elseif newx < 1 then
+			if canLoop then
+				newx = #self.focusList[self.focusIndex.y]
+			else
+				return false
+			end
+		end	
+	end
+	
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUICheckButton' or
+		elementClass == 'CUITabButton' then
+		self.curBtn:SetHighlighted(false)
+	end
+	if self.curBtn.title ~= nil then
+		self.curBtn.title:SetTextColor(self.default_text_color)
+	end
+	self.focusIndex.x = newx 
+	self.focusIndex.y = newy
+	self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+	
+	-- hack for missing btns in the last row
+	if self.curBtn == nil then
+		self.focusIndex.x = 3
+		self.focusIndex.y = 7
+		self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+	end
+	
+	sounds_shared.play_switch_sound()
+end
+
+function mp_options:OnDPadDownPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_UP) then
+		local elementInfo = class_info(self.curBtn)
+		local elementClass = elementInfo.name
+		if elementClass == 'CUISpinFlt' or
+			elementClass == 'CUISpinNum' then
+			self.curBtn:DecVal()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+			sounds_shared.play_select_sound()
+			self.curBtn:GetListBox():NextItem(true)
+		end
+	end
+end
+
+function mp_options:OnDPadUpPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_DOWN) then
+		local elementInfo = class_info(self.curBtn)
+		local elementClass = elementInfo.name
+		if elementClass == 'CUISpinFlt' or
+		elementClass == 'CUISpinNum' then
+			self.curBtn:IncVal()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+			sounds_shared.play_select_sound()
+			self.curBtn:GetListBox():PrevItem(true)
+		end
+	end
+end
+
+function mp_options:OnDPadLeftPress()
+end
+
+function mp_options:OnDPadRightPress()
+end
+
+function mp_options:OnDPadDownHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUISpinFlt' or
+		elementClass == 'CUISpinNum' then
+		self.curBtn:DecVal()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		sounds_shared.play_select_sound()
+		self.curBtn:GetListBox():NextItem(true)
+	end
+end
+
+function mp_options:OnDPadUpHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUISpinFlt' or
+		elementClass == 'CUISpinNum' then
+		self.curBtn:IncVal()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		sounds_shared.play_select_sound()
+		self.curBtn:GetListBox():PrevItem(true)
+	end
+end
+
+function mp_options:OnDPadLeftHold()
+end
+
+function mp_options:OnDPadRightHold()
+end
+
+function mp_options:OnAButtonPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+
+	if elementClass == 'CUICheckButton' then
+		sounds_shared.play_accept_sound()
+		self.curBtn:Toggle()
+	elseif elementClass == 'CUITabButton' then
+		if self.curBtn:IsEnabled() then
+			sounds_shared.play_accept_sound()
+			self.curBtn:SendTabChangeCallback()
+		end
+	elseif elementClass == 'CUIComboBox' then
+		sounds_shared.play_accept_sound()
+		if self.curBtn:IsListShown() then
+			self.curBtn:OnListItemSelect()
+		else
+			self.curBtn:ShowList(true)
+		end
+	end
+end
+
+function mp_options:OnRightStickDownPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_UP) then
+		self:TryOffsetSelector(0,1,true)
+	end
+end
+
+function mp_options:OnRightStickUpPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_DOWN) then
+		self:TryOffsetSelector(0,-1,true)
+	end
+end
+
+function mp_options:OnRightStickLeftPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_RIGHT) then
+		self:TryOffsetSelector(-1,0,true)
+	end
+end
+
+function mp_options:OnRightStickRightPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_LEFT) then
+		self:TryOffsetSelector(1,0,true)
+	end
+end
+
+function mp_options:OnRightStickDownHold()
+	self:TryOffsetSelector(0,1,false)
+end
+
+function mp_options:OnRightStickUpHold()
+	self:TryOffsetSelector(0,-1,false)
+end
+
+function mp_options:OnRightStickLeftHold()
+	self:TryOffsetSelector(-1,0,false)
+end
+
+function mp_options:OnRightStickRightHold()
+	self:TryOffsetSelector(1,0,false)
+end
+
+function mp_options:OnBButtonPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		self.curBtn:ShowList(false)
+	else
+		self.handler:OnBtn_Cancel()
+	end
+end
+
+function mp_options:DeselectAllTabElements()	
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUICheckButton' or
+		elementClass == 'CUITabButton' then
+		self.curBtn:SetHighlighted(false)
+	end
+	if self.curBtn.title ~= nil then
+		self.curBtn.title:SetTextColor(self.default_text_color)
+	end
+	self.focusIndex.x = 1 
+	self.focusIndex.y = 1
+	self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+end
 

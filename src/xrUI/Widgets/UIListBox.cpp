@@ -401,6 +401,7 @@ void CUIListBox::NextItem(bool selectOnly)
 	{
 		return;
 	}
+	R_ASSERT2(m_flags.test(eItemsSelectabe), "trying to call CUIListBox::NextItem for list box without ability to select!");
 
 	int nextIdx = GetSelectedIDX() + 1;
 	if (nextIdx > m_pad->GetChildWndList().size() - 1)
@@ -429,6 +430,7 @@ void CUIListBox::PrevItem(bool selectOnly)
 	{
 		return;
 	}
+	R_ASSERT2(m_flags.test(eItemsSelectabe), "trying to call CUIListBox::PrevItem for list box without ability to select!");
 
 	int nextIdx = GetSelectedIDX() - 1;
 	if (nextIdx < 0)

@@ -134,7 +134,7 @@
 		</cap_host>
 		
 		<cap_password x="180" y="95" width="112" height="24">
-			<text font="letterica16" r="207" g="155" b="80">mm_mp_password</text>
+			<text font="letterica16" r="207" g="155" b="80">mm_mp_password_direct_ip</text>
 		</cap_password>
 		
 		<edit_host  x="294" y="50" width="170" height="24">

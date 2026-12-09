@@ -276,7 +276,7 @@ void CUI3tButton::Update()
 
 	u32 textColor;
 
-	if (!m_bIsEnabled)
+	if (!m_bIsEnabled && !m_bForceHighlight)
 	{
 		if (m_BtnStatic && m_BtnStaticParams.m_bNeedClrChanging)
 			m_BtnStatic->TextItemControl()->SetTextColor(m_BtnStaticParams.m_ClrStateD);

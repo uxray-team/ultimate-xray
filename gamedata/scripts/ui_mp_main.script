@@ -9,9 +9,20 @@
 class "mp_main" (CUIScriptWnd)
 
 function mp_main:__init() super()
-   self:InitControls()
-   self:InitCallBacks()
-   self.tab:SetActiveTab("client")
+	self:InitControls()
+	self:InitCallBacks()
+	self.tab:SetActiveTab("client")
+	
+	action_repeaters():Register(self, key_bindings.kUI_TAB_LEFT, 250, 250)
+	action_repeaters():Register(self, key_bindings.kUI_TAB_RIGHT, 250, 250)
+	action_repeaters():Register(self, key_bindings.kUI_UP, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_DOWN, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_LEFT, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_RIGHT, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_SECONDARY_UP, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_SECONDARY_DOWN, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_SECONDARY_LEFT, 0, 0)
+	action_repeaters():Register(self, key_bindings.kUI_SECONDARY_RIGHT, 0, 0)
 end
 
 function mp_main:__finalize()
@@ -62,17 +73,15 @@ function mp_main:InitControls()
 	self.dlg_server:Show	(false)
 	wrk_area:AttachChild	(self.dlg_server)
 
-	btn						= xml:Init3tButton("btn_create", wrk_area)
-	self:Register			(btn, "btn_create")
-	self.btn_create			= btn
-	btn:Enable				(false)
+	self.btn_create			= xml:Init3tButton("btn_create", wrk_area)
+	self:Register			(self.btn_create, "btn_create")
+	self.btn_create:Enable	(false)
 	
-	btn						= xml:Init3tButton("btn_join", wrk_area)
-	self:Register			(btn, "btn_join")
-	self.btn_join			= btn
+	self.btn_join			= xml:Init3tButton("btn_join", wrk_area)
+	self:Register			(self.btn_join, "btn_join")
 	
-	btn						= xml:Init3tButton("btn_cancel", wrk_area)
-	self:Register			(btn, "btn_cancel")
+	self.btn_cancel			= xml:Init3tButton("btn_cancel", wrk_area)
+	self:Register			(self.btn_cancel, "btn_cancel")
 	
 	self.tab				= xml:InitTab("tab",wrk_area)
 	self:Register			(self.tab, "tab")
@@ -96,6 +105,11 @@ function mp_main:InitControls()
 	self.player_name:SetText        ( mm:GetPlayerName() )
 	
 	self.server_list:SetConnectionErrCb(connect_error_cb(self, mp_main.OnConnectError))
+		
+	if xml:NodeExist("gamepad_legend", 0) then
+		self.gamepad_legend = xml:InitGamepadLegend("gamepad_legend", self)
+		self:Register(self.gamepad_legend, "gamepad_legend")
+	end
 end
 
 function mp_main:UpdateControls()
@@ -128,7 +142,7 @@ function mp_main:UpdateControls()
 end
 
 function mp_main:InitCallBacks()
-	self:AddCallback("btn_cancel",	ui_events.BUTTON_CLICKED,	self.OnBtn_Calncel,	self)
+	self:AddCallback("btn_cancel",	ui_events.BUTTON_CLICKED,	self.OnBtn_Cancel,	self)
 	self:AddCallback("btn_create",	ui_events.BUTTON_CLICKED,	self.OnBtn_Create,	self)
 	self:AddCallback("btn_join",	ui_events.BUTTON_CLICKED,	self.OnBtn_Join,	self)
 	
@@ -211,6 +225,8 @@ function mp_main:OnTabChange()
 	self.btn_join:Enable(false)
 	self.btn_create:Enable(false)
 
+	self:GetCurTabWnd():DeselectAllTabElements()
+
 	local i = self.tab:GetActiveId()
 	if i == "client" then
 		self.dlg_join:Show(true)
@@ -253,7 +269,7 @@ function mp_main:OnBtn_RefreshQuick()
 	self.server_list:RefreshQuick()
 end
 
-function mp_main:OnBtn_Calncel()
+function mp_main:OnBtn_Cancel()
 	local opt = COptionsManager()
 	opt:UndoGroup("mm_mp_client")
 	opt:UndoGroup("mm_mp_server")
@@ -311,21 +327,6 @@ function mp_main:GatherServerData()
 	if true == tmp then
 		cmdstr = cmdstr .. "/public=1"
 	end
-
---[[	tmp = self.check_use_battleye:GetCheck()
-    tmp = tmp and self.check_public_server:GetCheck()
-	if true == tmp then
-		cmdstr = cmdstr .. "/battleye=1"
-	else
-		cmdstr = cmdstr .. "/battleye=0"
-	end
-]]
---   tmp = self.check_battleye_auto_update:GetCheck()
---	if true == tmp then
---		cmdstr = cmdstr .. "/battleye_update=1"
---	else
---		cmdstr = cmdstr .. "/battleye_update=0"
---	end
 
 	tmp = self.spin_max_ping:GetText()
 	if string.len(tmp) > 0 then
@@ -576,6 +577,68 @@ function mp_main:Update()
 		self.download_progress:Show				(false)
 		self.btn_cancel_download:Show			(false)
 	end
+	
+	self.btn_join:SetVisible(not main_menu.in_controller_mode())
+	self.btn_create:SetVisible(not main_menu.in_controller_mode())
+	self.btn_cancel:SetVisible(not main_menu.in_controller_mode())
+	
+	if self.gamepad_legend then
+		local text_create		= self:GetStatic("gp_create")	
+		if text_create then
+			if self.dlg_join:IsShown() then
+				text_create:SetTextST("ui_mp_join_gp")
+			else
+				text_create:SetTextST("ui_mp_create_gp")
+			end
+			text_create:Show(self.tab:GetActiveId() ~= "options" and not level.present())
+		end
+		local text_connection_type		= self:GetStatic("gp_connection_type")	
+		if text_connection_type then
+			if self.radio_net_connection:GetActiveId() == "lan" then
+				text_connection_type:SetTextST("ui_mp_switch_internet_gp")
+			else
+				text_connection_type:SetTextST("ui_mp_switch_lan_gp")
+			end
+			text_connection_type:Show(self.tab:GetActiveId() == "client")
+		end
+		local text_additional		= self:GetStatic("gp_additional")	
+		if text_additional then
+			text_additional:Show(self.tab:GetActiveId() == "client" and not level.present())
+		end
+	end
+	
+	if self.dlg_join:IsShown() then
+		self.dlg_join.curBtn:SetHighlighted(main_menu.in_controller_mode())
+	end
+	if self.dlg_server:IsShown() then
+		local elementClass = class_info(self.dlg_server.curBtn).name
+		if elementClass == 'CUICheckButton' or
+			elementClass == 'CUITabButton' then
+			self.dlg_server.curBtn:SetHighlighted(main_menu.in_controller_mode())
+		end
+		if self.dlg_server.curBtn.title ~= nil then
+			if main_menu.in_controller_mode() then
+				self.dlg_server.curBtn.title:SetTextColor(self.dlg_server.selection_text_color)
+			else
+				self.dlg_server.curBtn.title:SetTextColor(self.dlg_server.default_text_color)			
+			end
+		end
+		self.dlg_server.listBoxSelector:Show(main_menu.in_controller_mode() and self.dlg_server.canShowListBoxSelector)
+	end
+	if self.dlg_options:IsShown() then
+		local elementClass = class_info(self.dlg_options.curBtn).name
+		if elementClass == 'CUICheckButton' or
+			elementClass == 'CUITabButton' then
+			self.dlg_options.curBtn:SetHighlighted(main_menu.in_controller_mode())
+		end
+		if self.dlg_options.curBtn.title ~= nil then
+			if main_menu.in_controller_mode() then
+				self.dlg_options.curBtn.title:SetTextColor(self.dlg_options.selection_text_color)
+			else
+				self.dlg_options.curBtn.title:SetTextColor(self.dlg_options.default_text_color)			
+			end
+		end
+	end
 end
 
 
@@ -583,4 +646,202 @@ end
 function mp_main:OnBtn_CancelDownload()
 	local mm = main_menu.get_main_menu()
 	mm:CancelDownload()
+end
+
+function mp_main:OnGamepadKey(dik, gamepad_action)
+	local res = CUIScriptWnd.OnGamepadKey(self,dik,gamepad_action)
+
+	if res==false then
+
+		local bind = dik_to_bind(dik)
+		local bindUI = dik_to_bind(dik, action_groups.agUIGeneral)
+
+		if gamepad_action == ui_events.WINDOW_KEY_PRESSED then
+			if bindUI == key_bindings.kUI_BACK or bind == key_bindings.kQUIT then
+				local curTab = self:GetCurTabWnd()
+				sounds_shared.play_decline_sound()
+				curTab:OnBButtonPress()
+				return true
+			elseif bindUI == key_bindings.kACTORMENU_ACTION then
+				sounds_shared.play_accept_sound()
+				self.player_name:ShowOnScreenKeyboard()
+				return true
+			elseif bindUI == key_bindings.kUI_HINT and not level.present() then
+				if self.dlg_join:IsShown() then
+					sounds_shared.play_accept_sound()
+					self:OnBtn_Join()
+				elseif self.dlg_server:IsShown() then
+					sounds_shared.play_accept_sound()
+					self:OnBtn_Create()
+				end
+				return true
+			elseif bindUI == key_bindings.kUI_ACCEPT then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnAButtonPress()
+				return true
+			elseif bindUI == key_bindings.kUI_ACTION_2 and not level.present() then
+				local tabId = self.tab:GetActiveId()
+				sounds_shared.play_accept_sound()
+				if tabId == "client" then
+					self:OnBtn_DirectIP()
+				end
+				return true
+			elseif bindUI == key_bindings.kUI_UP then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnDPadUpPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_UP)
+				return true
+			elseif bindUI == key_bindings.kUI_DOWN then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnDPadDownPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_DOWN)
+				return true
+			elseif bindUI == key_bindings.kUI_LEFT then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnDPadLeftPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_LEFT)
+				return true
+			elseif bindUI == key_bindings.kUI_RIGHT then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnDPadRightPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_RIGHT)
+				return true
+			elseif bindUI == key_bindings.kUI_SECONDARY_UP then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnRightStickUpPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_SECONDARY_UP)
+				return true
+			elseif bindUI == key_bindings.kUI_SECONDARY_DOWN then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnRightStickDownPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_SECONDARY_DOWN)
+				return true
+			elseif bindUI == key_bindings.kUI_SECONDARY_LEFT then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnRightStickLeftPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_SECONDARY_LEFT)
+				return true
+			elseif bindUI == key_bindings.kUI_SECONDARY_RIGHT then
+				local curTab = self:GetCurTabWnd()
+				curTab:OnRightStickRightPress()
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_SECONDARY_RIGHT)
+				return true
+			elseif bindUI == key_bindings.kUI_TAB_LEFT and not level.present() then
+				if self.tab:PrevTab(true) then
+					sounds_shared.play_switch_sound()
+				end
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_TAB_LEFT)
+				return true
+			elseif bindUI == key_bindings.kUI_TAB_RIGHT and not level.present() then
+				if self.tab:NextTab(true) then
+					sounds_shared.play_switch_sound()
+				end
+				action_repeaters():SetActionStarted(self, key_bindings.kUI_TAB_RIGHT)
+				return true
+			end
+		end
+	end
+
+	return res
+end
+
+function mp_main:OnGamepadKeyHold(key)  --virtual function
+	local bindUI = dik_to_bind(key, action_groups.agUIGeneral)		
+	if bindUI == key_bindings.kUI_TAB_LEFT then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_TAB_LEFT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_TAB_RIGHT) then
+			if self.tab:PrevTab() then
+				sounds_shared.play_switch_sound()
+			end
+		end
+		return true
+		
+	elseif bindUI == key_bindings.kUI_TAB_RIGHT then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_TAB_RIGHT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_TAB_LEFT) then
+			if self.tab:NextTab() then
+				sounds_shared.play_switch_sound()
+			end
+		end
+		return true
+		
+	elseif bindUI == key_bindings.kUI_DOWN then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_DOWN) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_UP) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnDPadDownHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_UP then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_UP) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_DOWN) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnDPadUpHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_LEFT then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_LEFT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_RIGHT) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnDPadLeftHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_RIGHT then	
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_RIGHT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_LEFT) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnDPadRightHold()
+		end
+		return true
+
+	elseif bindUI == key_bindings.kUI_SECONDARY_DOWN then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_SECONDARY_DOWN) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_UP) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnRightStickDownHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_SECONDARY_UP then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_SECONDARY_UP) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_DOWN) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnRightStickUpHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_SECONDARY_LEFT then
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_SECONDARY_LEFT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_RIGHT) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnRightStickLeftHold()
+		end
+		return true
+	
+	elseif bindUI == key_bindings.kUI_SECONDARY_RIGHT then	
+		if action_repeaters():CanRepeatActionNow(self, key_bindings.kUI_SECONDARY_RIGHT) 
+		and not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_LEFT) then
+			local curTab = self:GetCurTabWnd()
+			curTab:OnRightStickRightHold()
+		end
+		return true
+	end
+
+	return CUIScriptWnd.OnGamepadKeyHold(self, key)
+end
+
+function mp_main:GetCurTabWnd()
+	local tabId = self.tab:GetActiveId()
+	if tabId == "client" then
+		return self.dlg_join
+	elseif tabId == "server" then
+		return self.dlg_server
+	elseif tabId == "options" then
+		return self.dlg_options
+	end
+	
+	return nil
 end

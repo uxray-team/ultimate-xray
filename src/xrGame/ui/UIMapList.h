@@ -46,6 +46,9 @@ public:
 			const	SGameTypeMaps::SMapItm&	GetMapNameInt(EGameIDs _type, u32 idx);
 
 			static void script_register(lua_State* L);
+
+	CUIListBox*		GetLeftListBox() { return m_pList1; }
+	CUIListBox*		GetRightListBox() { return m_pList2; }
 private:
 	CUIListBoxItem* GetMapItem_fromList1(shared_str const& map_name);
 			void	UpdateMapList(EGameIDs GameType);						

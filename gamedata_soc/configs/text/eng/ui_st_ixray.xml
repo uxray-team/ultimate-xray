@@ -1054,4 +1054,32 @@
 		<text></text>
 		<text_gamepad>$$ACTION_ACTORMENU_ACTION$$ </text_gamepad>
 	</string>
+	<string id="ui_mp_create_gp">
+		<text>$$ACTION_UI_HINT$$ Create server</text>
+	</string>
+	<string id="ui_mp_join_gp">
+		<text>$$ACTION_UI_HINT$$ Join</text>
+	</string>
+	<string id="ui_mp_player_name_gp">
+		<text>$$ACTION_ACTORMENU_ACTION$$ Player name</text>
+	</string>
+	<string id="ui_direct_ip_gp">
+		<text>$$ACTION_UI_ACTION_2$$ Direct IP</text>
+	</string>
+	<string id="ui_mp_switch_internet_gp">
+		<text>$$ACTION_UI_LEFT$$ Internet</text>
+	</string>
+	<string id="ui_mp_switch_lan_gp">
+		<text>$$ACTION_UI_RIGHT$$ LAN</text>
+	</string>
+	<string id="mm_mp_spectator_spin">
+		<text>Spectator (s)</text>
+	</string>
+	<string id="mm_mp_spin_period">
+		<text>Period (s)</text>
+	</string>
+	<string id="mm_mp_password_direct_ip">
+		<text>Password</text>
+		<text_gamepad>$$ACTION_UI_ACTION_1$$ Password</text_gamepad>
+	</string>
 </string_table>

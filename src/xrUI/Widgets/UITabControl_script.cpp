@@ -29,8 +29,9 @@ void CUITabControl::script_register(lua_State *L)
 		.def("NextTab",					&CUITabControl::NextTab)
 		.def("PrevTab",					&CUITabControl::PrevTab),
 
-		class_<CUITabButton, CUIButton>("CUITabButton")
-		.def(							constructor<>())		
+		class_<CUITabButton, CUI3tButton>("CUITabButton")
+		.def(							constructor<>())
+		.def("SendTabChangeCallback",	&CUITabButton::SendTabChangeCallback)
 	];
 
 }
