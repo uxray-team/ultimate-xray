@@ -580,7 +580,13 @@ float CGameFont::WidthOf(int ch)
 	if (ch == '\t' || ch == '\n')
 		return 0.f;
 
-	if (const Glyph* glyphInfo = GetGlyphInfo(ch))
+	const Glyph* glyphInfo = GetGlyphInfo(ch);
+	if (!glyphInfo)
+	{
+		glyphInfo = GetGlyphInfo(TranslateSymbolUsingCP1251(ch));
+	}
+
+	if (glyphInfo)
 	{
 		return float(glyphInfo->Abc.abcA + (glyphInfo->Abc.abcB * GetWidthCoef()) + glyphInfo->Abc.abcC);
 	}
