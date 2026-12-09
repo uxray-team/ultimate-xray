@@ -16,10 +16,15 @@ bool CUITabButton::OnMouseDown(int mouse_btn)
 {
 	if (mouse_btn==MOUSE_1)
 	{
-		GetMessageTarget()->SendMessage(this, TAB_CHANGED, nullptr);
+		SendTabChangeCallback();
 		return true;
 	}else
 		return false;
+}
+
+void CUITabButton::SendTabChangeCallback()
+{
+	GetMessageTarget()->SendMessage(this, TAB_CHANGED, nullptr);
 }
 
 void CUITabButton::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)

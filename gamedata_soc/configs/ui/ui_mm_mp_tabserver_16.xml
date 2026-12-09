@@ -1,6 +1,8 @@
 <!-- 16:10 ready -->
 <tab_server>
     <main x="101" y="224" width="615" height="416"/>
+	<default_color r="215" g="195" b="170"/>
+    <selection_color r="255" g="255" b="255"/>
     <cap_server_settings x="5" y="12" width="349" height="21" stretch="1">
 			<texture>ui_brokenline</texture>
 			<auto_static x="8" y="0" width="342" height="23">
@@ -46,7 +48,14 @@
 		
 		<check_dedicated x="256" y="115" width="27" height="21">
 			<text font="letterica16" r="115" g="114" b="112" complex_mode="0" vert_align="c">mm_mp_dedicated</text>			
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
 		</check_dedicated>
+		
+	<list_box_selector x="0" y="0" width="64" height="64">
+		<texture>ui_inv_item_selector_tri</texture>
+	</list_box_selector>
 
   <static_map_pic x="392" y="10" width="213" height="175" under_background="1" stretch="1">
     <texture width="211" height="157">ui\ui_noise</texture>
