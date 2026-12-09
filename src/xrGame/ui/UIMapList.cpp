@@ -62,6 +62,9 @@ CUIMapList::CUIMapList(){
 	AttachChild(m_pBtnRight);
 	AttachChild(m_pBtnUp);
 	AttachChild(m_pBtnDown);
+
+	m_pList1->SetWindowName("map_list_left");
+	m_pList2->SetWindowName("map_list_right");
 }
 
 CUIMapList::~CUIMapList()
@@ -286,7 +289,7 @@ const char* CUIMapList::GetPlayerName(const char* player_name) {
 
 void CUIMapList::LoadMapList()
 {
-
+	m_pWeatherSelector->GetListBox()->Clear();
 	GAME_WEATHERS game_weathers = gMapListHelper.GetGameWeathers();
 	GAME_WEATHERS_CIT it		= game_weathers.begin();
 	GAME_WEATHERS_CIT it_e		= game_weathers.end();
@@ -520,7 +523,11 @@ void CUIMapList::script_register(lua_State* L)
 		.def("RefreshQuick",			&CServerList::RefreshQuick)
 		.def("ShowServerInfo",			&CServerList::ShowServerInfo)
 		.def("NetRadioChanged",			&CServerList::NetRadioChanged)
-		.def("SetSortFunc",				&CServerList::SetSortFunc),
+		.def("SetSortFunc",				&CServerList::SetSortFunc)
+		.def("PrevItem",				&CServerList::PrevItem)
+		.def("NextItem",				&CServerList::NextItem)
+		.def("ServerListEmpty",			&CServerList::ServerListEmpty)
+		.def("ServerInfoShown",			&CServerList::ServerInfoShown),
 		
 
 		class_<CUIMapList, CUIWindow>("CUIMapList")
@@ -537,7 +544,11 @@ void CUIMapList::script_register(lua_State* L)
 		.def("SetMapPic",				&CUIMapList::SetMapPic)
 		.def("SetMapInfo",				&CUIMapList::SetMapInfo)
 		.def("ClearList",				&CUIMapList::ClearList)
-		.def("IsEmpty",					&CUIMapList::IsEmpty),
+		.def("IsEmpty",					&CUIMapList::IsEmpty)
+		.def("GetLeftListBox",			&CUIMapList::GetLeftListBox)
+		.def("GetRightListBox",			&CUIMapList::GetRightListBox)
+		.def("OnBtnLeftClick",			&CUIMapList::OnBtnLeftClick)
+		.def("OnBtnRightClick",			&CUIMapList::OnBtnRightClick),
 		
 		class_<enum_exporter<EGameIDs> >("GAME_TYPE")
 		.enum_("gametype")

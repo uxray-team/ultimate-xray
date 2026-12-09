@@ -15,18 +15,18 @@ function mp_server:__finalize()
 end
 
 function mp_server:InitControls(x, y, xml, handler)
+	self.handler = handler
 	self:SetAutoDelete(true)
 
+	self.default_text_color = xml:GetColor("tab_server:default_color", 0)
+	self.selection_text_color = xml:GetColor("tab_server:selection_color", 0)
+	self.focusList				= {}
+	
 	xml:InitWindow				("tab_server:main", 0, self)
 	
 	-- SPIN BOXES	
-	handler.spin_max_players	= xml:InitSpinNum("tab_server:spin_max_players", self)
---	handler.spin_mode			= xml:InitSpinText("tab_server:spin_game_mode", self)
-	handler.spin_mode			= xml:InitComboBox("tab_server:spin_game_mode", self)
-	handler:Register			(handler.spin_mode,"spin_game_mode")
 	local map_list				= xml:InitMapList("tab_server:map_list", self)
 	map_list:SetWeatherSelector	(handler.spin_weather)
-	map_list:SetModeSelector	(handler.spin_mode)
 
 	local pic_under_background = xml:ReadAttributeBool("tab_server:static_map_pic", 0, "under_background")
 	if pic_under_background then
@@ -43,11 +43,7 @@ function mp_server:InitControls(x, y, xml, handler)
 
 	handler.map_list			= map_list;
 	xml:InitFrameLine			("tab_server:cap_server_settings", self)	
-	xml:InitStatic				("tab_server:cap_server_name",	self)
-	xml:InitStatic				("tab_server:cap_password",		self)
-	xml:InitStatic				("tab_server:cap_game_mode",		self)
-	xml:InitStatic				("tab_server:cap_max_players",	self)
-	
+
 	if xml:NodeExist("tab_server:btn_left_static", 0) then		
 		xml:InitStatic				("tab_server:btn_left_static", self)
 	end
@@ -63,11 +59,338 @@ function mp_server:InitControls(x, y, xml, handler)
 	if xml:NodeExist("tab_server:btn_down_static", 0) then		
 		xml:InitStatic				("tab_server:btn_down_static", self)
 	end
-	-- CHECK BOXES
-	handler.check_dedicated		= xml:InitCheck("tab_server:check_dedicated", self);
 
-	-- EDIT BOXES
 	handler.edit_server_name	= xml:InitEditBox("tab_server:edit_server_name", self)
+	handler.edit_server_name.title = xml:InitStatic("tab_server:cap_server_name", self)
+	table.insert(self.focusList, { handler.edit_server_name, nil })
+	
 	handler.edit_password		= xml:InitEditBox("tab_server:edit_password", self)
+	handler.edit_password.title = xml:InitStatic("tab_server:cap_password", self)
+	table.insert(self.focusList, { handler.edit_password, nil })
+	
+	handler.spin_mode			= xml:InitComboBox("tab_server:spin_game_mode", self)
+	handler:Register			(handler.spin_mode,"spin_game_mode")
+	handler.spin_mode.title		= xml:InitStatic("tab_server:cap_game_mode", self)
+	map_list:SetModeSelector	(handler.spin_mode)
+	table.insert(self.focusList, { handler.spin_mode, nil })
+	
+	handler.spin_max_players	= xml:InitSpinNum("tab_server:spin_max_players", self)
+	handler.spin_max_players.title = xml:InitStatic("tab_server:cap_max_players",	self)
+	handler.check_dedicated		= xml:InitCheck("tab_server:check_dedicated", self);
+	table.insert(self.focusList, { handler.spin_max_players, handler.check_dedicated })
+	
+	table.insert(self.focusList, { map_list:GetLeftListBox(), map_list:GetRightListBox() })
+	
+	self.focusIndex = {x=1, y=1}
+	self.curBtn = self.focusList[1][1]
+	self.canShowListBoxSelector = false
+	
+	self.listBoxSelector = xml:InitFrame("tab_server:list_box_selector", map_list);
+	self.listBoxSelector:Show(false)
 end
+
+function mp_server:TryOffsetSelector(xx, yy, canLoop)
+
+	newx = self.focusIndex.x
+	newy = self.focusIndex.y
+		
+	-- only allow strict v/h motion
+	if xx == 0 then
+		newy = newy + yy
+		if newy < 1 then
+			if canLoop then
+				newy = #self.focusList
+			else
+				return false
+			end
+		elseif newy > #self.focusList then
+			if canLoop then
+				newy = 1
+			else
+				return false
+			end
+		end	
+	elseif yy == 0 then
+		newx = newx + xx
+		if newx > #self.focusList[self.focusIndex.y] then
+			if canLoop then
+				newx = 1
+			else
+				return false
+			end
+		elseif newx < 1 then
+			if canLoop then
+				newx = #self.focusList[self.focusIndex.y]
+			else
+				return false
+			end
+		end	
+	end
+	
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUICheckButton' then
+		self.curBtn:SetHighlighted(false)
+	elseif elementClass == 'CUIListBox' then
+		self.canShowListBoxSelector = false
+	end
+	if self.curBtn.title ~= nil then
+		self.curBtn.title:SetTextColor(self.default_text_color)
+	end
+	self.focusIndex.x = newx 
+	self.focusIndex.y = newy
+	self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+	
+	-- hack for missing btns in the last row
+	if self.curBtn == nil then
+		self.focusIndex.x = 1
+		self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+	end
+	
+	sounds_shared.play_switch_sound()
+
+	elementInfo = class_info(self.curBtn)
+	elementClass = elementInfo.name
+	if elementClass == 'CUIListBox' then
+		local rect = self.curBtn:GetWndRect()
+		rect:grow(2.0)
+		self.listBoxSelector:SetWndRect(rect)
+		self.canShowListBoxSelector = true
+	end
+	if self.curBtn.title ~= nil then
+		self.curBtn.title:SetTextColor(self.selection_text_color)
+	end
+end
+
+function mp_server:OnDPadDownPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_UP) then
+		local elementInfo = class_info(self.curBtn)
+		local elementClass = elementInfo.name
+		if elementClass == 'CUISpinNum' then
+			self.curBtn:DecVal()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIListBox' then
+			self.curBtn:NextItem()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+			sounds_shared.play_select_sound()
+			self.curBtn:GetListBox():NextItem(true)
+		end
+	end
+end
+
+function mp_server:OnDPadUpPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_DOWN) then
+		local elementInfo = class_info(self.curBtn)
+		local elementClass = elementInfo.name
+		if elementClass == 'CUISpinNum' then
+			self.curBtn:IncVal()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIListBox' then
+			self.curBtn:PrevItem()
+			sounds_shared.play_switch_sound()
+		elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+			sounds_shared.play_select_sound()
+			self.curBtn:GetListBox():PrevItem(true)
+		end
+	end
+end
+
+function mp_server:OnDPadLeftPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_RIGHT) then
+		if self.curBtn:WindowName() == "map_list_right" then
+			self.handler.map_list:OnBtnLeftClick()
+			sounds_shared.play_switch_sound()
+		end
+	end
+end
+
+function mp_server:OnDPadRightPress()
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_LEFT) then
+		if self.curBtn:WindowName() == "map_list_left" then
+			self.handler.map_list:OnBtnRightClick()
+			sounds_shared.play_switch_sound()
+		end
+	end
+end
+
+function mp_server:OnDPadDownHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUISpinNum' then
+		self.curBtn:DecVal()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIListBox' then
+		self.curBtn:NextItem()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		sounds_shared.play_select_sound()
+		self.curBtn:GetListBox():NextItem(true)
+	end
+end
+
+function mp_server:OnDPadUpHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUISpinNum' then
+		self.curBtn:IncVal()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIListBox' then
+		self.curBtn:PrevItem()
+		sounds_shared.play_switch_sound()
+	elseif elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		sounds_shared.play_select_sound()
+		self.curBtn:GetListBox():PrevItem(true)
+	end
+end
+
+function mp_server:OnDPadLeftHold()
+end
+
+function mp_server:OnDPadRightHold()
+end
+
+function mp_server:OnAButtonPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+
+	if elementClass == 'CUICheckButton' then
+		sounds_shared.play_accept_sound()
+		self.curBtn:Toggle()
+	elseif elementClass == 'CUIEditBox' then
+		sounds_shared.play_accept_sound()
+		self.curBtn:ShowOnScreenKeyboard()
+	elseif elementClass == 'CUIComboBox' then
+		sounds_shared.play_accept_sound()
+		if self.curBtn:IsListShown() then
+			self.curBtn:OnListItemSelect()
+		else
+			self.curBtn:ShowList(true)
+		end
+	end
+end
+
+function mp_server:OnRightStickDownPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_UP) and canPress then
+		self:TryOffsetSelector(0,1,true)
+	end
+end
+
+function mp_server:OnRightStickUpPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_DOWN) and canPress then
+		self:TryOffsetSelector(0,-1,true)
+	end
+end
+
+function mp_server:OnRightStickLeftPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_RIGHT) and canPress then
+		self:TryOffsetSelector(-1,0,true)
+	end
+end
+
+function mp_server:OnRightStickRightPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if not any_binded_key_for_action_pressed_c(key_bindings.kUI_SECONDARY_LEFT) and canPress then
+		self:TryOffsetSelector(1,0,true)
+	end
+end
+
+function mp_server:OnRightStickDownHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if canPress then
+		self:TryOffsetSelector(0,1,false)
+	end
+end
+
+function mp_server:OnRightStickUpHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if canPress then
+		self:TryOffsetSelector(0,-1,false)
+	end
+end
+
+function mp_server:OnRightStickLeftHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if canPress then
+		self:TryOffsetSelector(-1,0,false)
+	end
+end
+
+function mp_server:OnRightStickRightHold()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	local canPress = true
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		canPress = false
+	end
+	if canPress then
+		self:TryOffsetSelector(1,0,false)
+	end
+end
+
+function mp_server:OnBButtonPress()
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUIComboBox' and self.curBtn:IsListShown() then
+		self.curBtn:ShowList(false)
+	else
+		self.handler:OnBtn_Cancel()
+	end
+end
+
+function mp_server:DeselectAllTabElements()	
+	local elementInfo = class_info(self.curBtn)
+	local elementClass = elementInfo.name
+	if elementClass == 'CUICheckButton' or
+		elementClass == 'CUITabButton' then
+		self.curBtn:SetHighlighted(false)
+	end
+	if self.curBtn.title ~= nil then
+		self.curBtn.title:SetTextColor(self.default_text_color)
+	end
+	self.canShowListBoxSelector = false
+	self.focusIndex.x = 1 
+	self.focusIndex.y = 1
+	self.curBtn = self.focusList[self.focusIndex.y][self.focusIndex.x]
+end
+
+
 

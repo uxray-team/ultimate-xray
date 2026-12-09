@@ -69,6 +69,11 @@ public:
 
 			void	on_game_spy_browser_destroy	(CGameSpy_Browser* browser);
 
+			void	NextItem			(int id = 0);
+			void	PrevItem			(int id = 0);
+			bool	ServerListEmpty		();
+			bool	ServerInfoShown		() { return m_bShowServerInfo; }
+
 protected:
 			bool IsValidItem(ServerInfo& item);
 			void SrvInfo2LstSrvInfo(const ServerInfo* pSrvInfo);

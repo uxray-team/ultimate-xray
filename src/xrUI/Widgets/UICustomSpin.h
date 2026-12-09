@@ -39,11 +39,11 @@ public:
 
 	virtual CUIWindow* ui_cast_window() { return this; }
 
+	virtual void		IncVal				()	= 0;
+	virtual void		DecVal				()	= 0;
 protected:
 	virtual bool		CanPressUp			()	= 0;
 	virtual bool		CanPressDown		()	= 0;
-	virtual void		IncVal				()	= 0;
-	virtual void		DecVal				()	= 0;
 
 	CUIFrameLineWnd*	m_pFrameLine;
 	CUI3tButton*		m_pBtnUp;

@@ -20,4 +20,5 @@ public:
 	virtual CUIWindow* ui_cast_window() { return this; }
 
 	bool IsIdDefaultAssigned() const { return m_btn_id_default_assigned; }
+	void		SendTabChangeCallback();
 };

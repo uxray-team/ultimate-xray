@@ -429,4 +429,7 @@ function main_menu:ReloadGamepadLegend()
 	if self.script_opt_dlg then
 		self.script_opt_dlg.gamepad_legend:ReloadLegend()
 	end
+	if self.mp_dlg then
+		self.mp_dlg.gamepad_legend:ReloadLegend()
+	end
 end

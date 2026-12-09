@@ -56,6 +56,7 @@ public:
 			LIST_SRV_ITEM*	GetInfo					()		{return &m_srv_info;};
 	
 		virtual CUIWindow* ui_cast_window() { return this; }
+		virtual CUISelectable* ui_cast_selectable() { return this; }
 		virtual CUIListBoxItem* ui_cast_list_box_item() { return this; }
 		virtual CUIListItemServer* ui_cast_list_item_server() { return this; }
 

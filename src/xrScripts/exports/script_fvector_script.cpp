@@ -128,7 +128,9 @@ void CScriptFvector::script_register(lua_State *L)
 			.def_readwrite("y",					&Fvector2::y)
 			.def(								constructor<>())
 			.def("set",							(Fvector2 & (Fvector2::*)(float,float))(&Fvector2::set),																return_reference_to<1>())
-			.def("set",							(Fvector2 & (Fvector2::*)(const Fvector2 &))(&Fvector2::set),															return_reference_to<1>()),
+			.def("set",							(Fvector2 & (Fvector2::*)(const Fvector2 &))(&Fvector2::set),															return_reference_to<1>())
+			.def("sub",							(Fvector2 & (Fvector2::*)(const Fvector2 &))(&Fvector2::sub),															return_reference_to<1>())
+			.def("add",							(Fvector2 & (Fvector2::*)(const Fvector2 &))(&Fvector2::add),															return_reference_to<1>()),
 
 		class_<Fbox>("Fbox")
 			.def_readwrite("min",				&Fbox::min)
@@ -138,6 +140,7 @@ void CScriptFvector::script_register(lua_State *L)
 		class_<Frect>("Frect")
 			.def(								constructor<>())
 			.def("set",							(Frect & (Frect::*)(float,float,float,float))(&Frect::set),																return_reference_to<1>())
+			.def("grow",						(Frect & (Frect::*)(float,float))(&Frect::grow),																		return_reference_to<1>())
 			.def_readwrite("lt",				&Frect::lt)
 			.def_readwrite("rb",				&Frect::rb)
 			.def_readwrite("x1",				&Frect::x1)

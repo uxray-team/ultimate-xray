@@ -66,7 +66,9 @@ void CUIButton::script_register(lua_State *L)
 		.def("Toggle",					&CheckButton_Toggle),
 
 		class_<CUICustomSpin, CUIWindow>("CUICustomSpin")
-		.def("GetText",				&CUICustomSpin::GetText),
+		.def("GetText",				&CUICustomSpin::GetText)
+		.def("IncVal",				&CUICustomSpin::IncVal)
+		.def("DecVal",				&CUICustomSpin::DecVal),
 
 		class_<CUISpinNum, CUICustomSpin>("CUISpinNum")
 		.def(							constructor<>()),

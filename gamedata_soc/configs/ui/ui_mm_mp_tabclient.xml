@@ -56,14 +56,14 @@
 				<text font="arial_14" r="215" g="195" b="170" x="2" y="1" vert_align="c" complex_mode="0">mm_mp_deaths</text>
 				<texture>ui_table_button_e</texture>
 			</cap_death>
-			<list_server_properties x="0" y="210" width="327" height="96" item_height="18" always_show_scroll="1">
+			<list_server_properties x="0" y="210" width="327" height="96" item_height="18" always_show_scroll="1" can_select="1">
 				<texture>ui_cb_listbox</texture>
 				<font r="131" g="131" b="131" font="letterica16"/>
 				<frame x="0" y="210" width="309" height="96">
 					<texture>ui_cb_listbox</texture>
 				</frame>
 			</list_server_properties>
-			<list_players_list x="337" y="210" width="198" height="96" item_height="18" always_show_scroll="1">
+			<list_players_list x="337" y="210" width="198" height="96" item_height="18" always_show_scroll="1" can_select="1">
 				<texture>ui_cb_listbox</texture>
 				<font r="131" g="131" b="131" font="letterica16"/>
 				<frame x="337" y="210" width="180" height="96">
@@ -114,32 +114,46 @@
 		
 		<check_empty x="570" y="40" width="32" height="21">
 			<text font="letterica16" r="115" g="114" b="112">mm_mp_empty</text>
-      <options_item entry="mm_net_filter_empty" group="mm_mp_srv_filter"/>
-    </check_empty>
+			<options_item entry="mm_net_filter_empty" group="mm_mp_srv_filter"/>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+			</check_empty>
 		<check_full x="570" y="65" width="32" height="21">
 			<text font="letterica16" r="115" g="114" b="112">mm_mp_full</text>
-      <options_item entry="mm_net_filter_full" group="mm_mp_srv_filter"/>
-    </check_full>
-    <check_with_pass x="570" y="90" width="32" height="21">
-      <text font="letterica16" r="115" g="114" b="112">mm_mp_withpassword</text>
-      <options_item entry="mm_net_filter_pass" group="mm_mp_srv_filter"/>
-    </check_with_pass>
-    <check_without_pass x="570" y="115" width="32" height="21">
-      <text font="letterica16" r="115" g="114" b="112">mm_mp_withoutpassword</text>
-      <options_item entry="mm_net_filter_wo_pass" group="mm_mp_srv_filter"/>
-    </check_without_pass>
+			<options_item entry="mm_net_filter_full" group="mm_mp_srv_filter"/>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+			</check_full>
+		<check_with_pass x="570" y="90" width="32" height="21">
+			<text font="letterica16" r="115" g="114" b="112">mm_mp_withpassword</text>
+			<options_item entry="mm_net_filter_pass" group="mm_mp_srv_filter"/>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+		</check_with_pass>
+		<check_without_pass x="570" y="115" width="32" height="21">
+			<text font="letterica16" r="115" g="114" b="112">mm_mp_withoutpassword</text>
+			<options_item entry="mm_net_filter_wo_pass" group="mm_mp_srv_filter"/>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+		</check_without_pass>
 		<check_without_ff x="570" y="140" width="32" height="21">
 			<text font="letterica16" r="115" g="114" b="112">mm_mp_withoutfriendlyfire</text>
-      <options_item entry="mm_net_filter_wo_ff" group="mm_mp_srv_filter"/>
-    </check_without_ff>
-    <check_listen_servers x="570" y="165" width="32" height="21">
-      <text font="letterica16" r="115" g="114" b="112">mm_mp_listenservers</text>
-      <options_item entry="mm_net_filter_listen" group="mm_mp_srv_filter"/>
-    </check_listen_servers>		
-    <check_with_battleye x="570" y="190" width="32" height="21">
-      <text font="letterica16" r="115" g="114" b="112">BattlEye</text>
-      <options_item entry="mm_net_filter_battleye" group="mm_mp_srv_filter"/>
-    </check_with_battleye>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+			<options_item entry="mm_net_filter_wo_ff" group="mm_mp_srv_filter"/>
+		</check_without_ff>
+		<check_listen_servers x="570" y="165" width="32" height="21">
+			<text font="letterica16" r="115" g="114" b="112">mm_mp_listenservers</text>
+			<text_color>
+				<h r="255" g="255" b="255"/>
+			</text_color>
+			<options_item entry="mm_net_filter_listen" group="mm_mp_srv_filter"/>
+		</check_listen_servers>		
 		
 		<btn_refresh x="596" y="225" width="111" height="25">
 			<text align="c" font="letterica16" r="188" g="153" b="123" complex_mode="0">mm_mp_refresh</text>	

@@ -97,32 +97,50 @@
 	    <check_empty x="439" y="53" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 	        <text x="-13" font="letterica16">mm_mp_empty</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 	        <options_item entry="mm_net_filter_empty" group="mm_mp_srv_filter"/>
 	    </check_empty>
 	    <check_full x="439" y="79" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 	        <text x="-13" font="letterica16">mm_mp_full</text>
-	        <options_item entry="mm_net_filter_full" group="mm_mp_srv_filter"/>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
+        <options_item entry="mm_net_filter_full" group="mm_mp_srv_filter"/>
 	    </check_full>
 
 	    <check_with_pass x="439" y="105" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 		    <text x="-13" font="letterica16">mm_mp_withpassword</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 		    <options_item entry="mm_net_filter_pass" group="mm_mp_srv_filter"/>
 	    </check_with_pass>
 	    <check_without_pass x="439" y="131" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 		    <text x="-13" font="letterica16">mm_mp_withoutpassword</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 		    <options_item entry="mm_net_filter_wo_pass" group="mm_mp_srv_filter"/>
 	    </check_without_pass>
 	    <check_without_ff x="439" y="157" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 		    <text x="-13" font="letterica16">mm_mp_withoutfriendlyfire</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 		    <options_item entry="mm_net_filter_wo_ff" group="mm_mp_srv_filter"/>
 	    </check_without_ff>
 	    <check_listen_servers x="439" y="183" width="35" height="29" stretch="1">
 	        <texture>ui_inGame2_checkbox</texture>
 		    <text x="-13" font="letterica16">mm_mp_listenservers</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 		    <options_item entry="mm_net_filter_listen" group="mm_mp_srv_filter"/>
 	    </check_listen_servers>
 

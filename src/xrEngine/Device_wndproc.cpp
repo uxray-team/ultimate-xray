@@ -7,7 +7,6 @@
 #include "string_table.h"
 #include "IGame_Persistent.h"
 
-Fvector2 fingerInitialPos;
 #define DEADZONE_SIZE 0.2f
 bool CRenderDevice::on_event	(SDL_Event& Event)
 {

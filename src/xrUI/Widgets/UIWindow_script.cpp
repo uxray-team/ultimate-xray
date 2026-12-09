@@ -75,6 +75,11 @@ const Fvector2 get_wnd_pos(CUIWindow* w)
 	return w->GetWndPos();
 }
 
+const Frect get_wnd_rect(CUIWindow* w)
+{
+	return w->GetWndRect();
+}
+
 Frect	get_texture_rect(const char* icon_name)
 {
 	return CUITextureMaster::GetTextureRect(icon_name);
@@ -146,6 +151,7 @@ void CUIWindow::script_register(lua_State *L)
 		.def("IsCursorOverWindow",		&CUIWindow::CursorOverWindow)
 		.def("FocusReceiveTime",		&CUIWindow::FocusReceiveTime)
 		.def("GetAbsoluteRect",			&CUIWindow::GetAbsoluteRect)
+		.def("GetAbsolutePos",			&CUIWindow::GetAbsolutePos)
 
 		.def("Init", +[](CUIWindow* self, float x, float y, float width, float height)
 			{
@@ -175,6 +181,7 @@ void CUIWindow::script_register(lua_State *L)
 				self->SetWndSize(size);
 			})
 		.def("GetWndPos",				&get_wnd_pos)
+		.def("GetWndRect",				&get_wnd_rect)
 		.def("GetWidth",				&CUIWindow::GetWidth)
 		.def("SetWidth",				&CUIWindow::SetWidth)
 		.def("GetHeight",				&CUIWindow::GetHeight)
@@ -183,6 +190,7 @@ void CUIWindow::script_register(lua_State *L)
 		.def("Enable",					&CUIWindow::Enable)
 		.def("IsEnabled",				&CUIWindow::IsEnabled)
 		.def("Show",					&CUIWindow::Show)
+		.def("SetVisible",				&CUIWindow::SetVisible)
 		.def("IsShown",					&CUIWindow::IsShown)
 		.def("SetFont",					&CUIWindow::SetFont)
 		.def("GetFont",					&CUIWindow::GetFont)

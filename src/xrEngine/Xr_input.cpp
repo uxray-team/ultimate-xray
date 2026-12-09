@@ -40,6 +40,10 @@ CInput::CInput(bool bExclusive)
 	g_exclusive = !!bExclusive;
 
 	Log("Starting INPUT device...");
+	for (u8 i = 0; i < COUNT_FINGERS_TOUCHPAD; i++)
+	{
+		TouchpadFingerPresent[i] = false;
+	}
 
 	ZeroMemory(mouseState, sizeof(mouseState));
 	ZeroMemory(KBState, sizeof(KBState));
@@ -49,10 +53,6 @@ CInput::CInput(bool bExclusive)
 	iCapture(&dummyController);
 	Debug.set_on_dialog(&on_error_dialog);
 
-	for (u8 i = 0; i < COUNT_FINGERS_TOUCHPAD; i++)
-	{
-		TouchpadFingerPresent[i] = false;
-	}
 	Device.seqAppActivate.Add(this);
 	Device.seqAppDeactivate.Add(this, REG_PRIORITY_HIGH);
 	Device.seqFrame.Add(this, REG_PRIORITY_HIGH);

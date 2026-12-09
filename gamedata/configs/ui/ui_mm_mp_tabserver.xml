@@ -1,6 +1,8 @@
 	<tab_server>
 		<main x="306" y="362" width="688" height="341"/>
-
+		<default_color r="255" g="255" b="255"/>
+		<selection_color color="ui_7"/>
+	
 		<cap_server_settings x="22" y="0" width="415" height="22">
 			<texture>ui_inGame2_servers_list_button</texture>
 			<auto_static x="10" y="0" width="405" height="22">
@@ -40,10 +42,16 @@
 			<options_item entry="mm_net_srv_maxplayers" group="mm_mp_server"/>
 		</spin_max_players>
 
+	<list_box_selector x="0" y="0" width="64" height="64">
+		<texture>ui_inv_item_selector_tri</texture>
+	</list_box_selector>
 
 	    <check_dedicated x="318" y="110" width="44" height="29">
 	        <texture>ui_inGame2_checkbox</texture>
 	        <text x="-5" font="letterica16" complex_mode="0" vert_align="c">mm_mp_dedicated</text>
+			<text_color>
+				<h color="ui_7"/>
+			</text_color>
 	    </check_dedicated>
 
 		<static_map_pic x="465" y="6" width="205" height="132" stretch="1">

@@ -1054,4 +1054,32 @@
 		<text>оЂ—</text>
 		<text_gamepad>$$ACTION_ACTORMENU_ACTION$$ оЂ—</text_gamepad>
 	</string>
+	<string id="ui_mp_create_gp">
+		<text>$$ACTION_UI_HINT$$ Создать сервер</text>
+	</string>
+	<string id="ui_mp_join_gp">
+		<text>$$ACTION_UI_HINT$$ Присоединиться</text>
+	</string>
+	<string id="ui_mp_player_name_gp">
+		<text>$$ACTION_ACTORMENU_ACTION$$ Имя игрока</text>
+	</string>
+	<string id="ui_direct_ip_gp">
+		<text>$$ACTION_UI_ACTION_2$$ Прямой IP</text>
+	</string>
+	<string id="ui_mp_switch_internet_gp">
+		<text>$$ACTION_UI_LEFT$$ Интернет</text>
+	</string>
+	<string id="ui_mp_switch_lan_gp">
+		<text>$$ACTION_UI_RIGHT$$ Локальная сеть</text>
+	</string>
+	<string id="mm_mp_spectator_spin">
+		<text>Наблюдатель (с)</text>
+	</string>
+	<string id="mm_mp_spin_period">
+		<text>Период (с)</text>
+	</string>
+	<string id="mm_mp_password_direct_ip">
+		<text>Пароль</text>
+		<text_gamepad>$$ACTION_UI_ACTION_1$$ Пароль</text_gamepad>
+	</string>
 </string_table>

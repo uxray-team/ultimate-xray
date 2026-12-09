@@ -859,3 +859,20 @@ CUIListItemServer* CServerList::GetFreeItem()
 	m_last_retreived_index	= (u32)m_items_cache.size() - 1;
 	return					m_items_cache.back().m_ui_item;
 }
+
+void CServerList::NextItem(int id)
+{
+	R_ASSERT(id >= 0 && id < 3);
+	m_list[id].NextItem(false);
+}
+
+void CServerList::PrevItem(int id)
+{
+	R_ASSERT(id >= 0 && id < 3);
+	m_list[id].PrevItem(false);
+}
+
+bool CServerList::ServerListEmpty()
+{
+	return m_list[LST_SERVER].GetSize() == 0;
+}

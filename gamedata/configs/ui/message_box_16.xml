@@ -429,7 +429,7 @@
 	        <text font="letterica16" vert_align="c">mm_mp_host_port</text>
 	    </cap_host>
 	    <cap_password x="192" y="65" width="89" height="25">
-	        <text font="letterica16" vert_align="c">mm_mp_password</text>
+	        <text font="letterica16" vert_align="c">mm_mp_password_direct_ip</text>
 	    </cap_password>
 	    <edit_host x="282" y="30" width="136" height="25" max_symb_count="24">
 	        <text x="3" font="letterica16" vert_align="c"></text>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="mm_mp_host_port">
+		<text_gamepad override="add">$$ACTION_UI_ACTION_2$$ IP/host:port</text_gamepad>
+	</string>
+</string_table>
