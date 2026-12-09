@@ -111,7 +111,7 @@ CUIGamepadKeyboard::CUIGamepadKeyboard(OSKMode mode)
 
 	CUIXmlInit::InitWindow(xml, "main", 0, this);
 
-	m_background = UIHelper::CreateStatic(xml, "background", this);
+	m_background = UIHelper::CreateFrameWindow(xml, "background", this);
 
 	XML_NODE* rootSaved = xml.GetLocalRoot();
 	int layoutCount = xml.GetNodesNum(xml.GetRoot(), "layout");
