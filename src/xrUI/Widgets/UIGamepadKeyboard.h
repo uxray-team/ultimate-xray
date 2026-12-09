@@ -10,7 +10,7 @@
 #include "UI3tButton.h"
 
 class CUIStatic;
-class CUIFrameWIndow;
+class CUIFrameWindow;
 class CUIGamepadLegend;
 class CUICustomEdit;
 
@@ -44,7 +44,7 @@ class UI_API CUIGamepadKeyboard : public CUIDialogWnd, public CUIWndCallback
 private:
 	typedef CUIDialogWnd inherited;
 protected:
-	CUIStatic* m_background = nullptr;
+	CUIFrameWindow* m_background = nullptr;
 	Ivector2 m_active;
 
 	typedef xr_vector<CUIOSKButton*> OSKButtonVec;
