@@ -234,14 +234,14 @@ void dxFontRender::RenderBase(CGameFont& owner)
 				glyphInfo->getBoxSize(width, height);
 				float X2 = X + (width * owner.GetWidthCoef());
 
-				int l, t, r, b = 0;
-				glyphInfo->getBoxRect(l, t, r, b);
+				double l, t, r, b = 0.0;
+				glyphInfo->getQuadAtlasBounds(l, t, r, b);
 
 				float u1 = float(l) / fWidth;
-				float u2 = float(l+r) / fWidth;
+				float u2 = float(r) / fWidth;
 
 				float v1 = float(t) / fHeight;
-				float v2 = float(t+b) / fHeight;
+				float v2 = float(b) / fHeight;
 
 				if (str.gradientMode == CGameFont::gm_horz)
 				{ 
@@ -284,7 +284,7 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					};
 				}
 				++vertexes;
-				X = X2 + (glyphInfo->getAdvance() - width) + owner.GetLetterSpacing();
+				X = X2 + glyphInfo->getAdvance() + owner.GetLetterSpacing();
 			}
 
 			// Unlock and draw

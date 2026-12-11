@@ -172,9 +172,14 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 
 	for (u32 idx = 0x20; idx < glyphsCount; idx++)
 	{
-		if (getGlyphIndex(glyphID, currentGlyph.OurFont, idx))
+		u32 symbol = idx;
+		if (Data.OpenType)
 		{
-			currentCharset.add(idx);
+			symbol = TranslateSymbolUsingCP1251((char)idx);
+		}
+		if (getGlyphIndex(glyphID, currentGlyph.OurFont, symbol))
+		{
+			currentCharset.add(symbol);
 		}
 	}
 
@@ -189,9 +194,9 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 		glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, 0);
 	// TightAtlasPacker class computes the layout of the atlas.
 	TightAtlasPacker packer;
-	packer.setDimensionsConstraint(DimensionsConstraint::SQUARE);
+	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
 	packer.setMinimumScale(24.0);
-	packer.setPixelRange(2.0);
+	packer.setPixelRange(1.0);
 	packer.setMiterLimit(1.0);
 	packer.pack(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
 	// Get final atlas dimensions
@@ -215,7 +220,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// The glyphs array (or fontGeometry) contains positioning data for typesetting text.
 	msdfgen::BitmapConstSection<byte, 3> bitmap = generator.atlasStorage();
 
-	fCurrentHeight = float(packer.getScale()) / fHeight;
+	fCurrentHeight = fHeight;
 
 	string128 texFileName;
 	xr_strconcat(texFileName, textureName, ".bmp");
@@ -224,8 +229,8 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	FS.update_path(atlasDest, "$logs$", texFileName);
 	msdfgen::saveBmp(bitmap, atlasDest);
 
-	std::vector<byte> pixels(3 * bitmap.width * bitmap.height);
 	bitmap.reorient(msdfgen::Y_DOWNWARD);
+	std::vector<byte> pixels(3 * bitmap.width * bitmap.height);
 	for (int y = 0; y < bitmap.height; ++y)
 		memcpy(&pixels[3 * bitmap.width * y], bitmap(0, y), 3 * bitmap.width);
 
@@ -408,7 +413,7 @@ float CGameFont::WidthOf(int ch)
 	{
 		int w, h = 0;
 		glyphInfo->getBoxSize(w, h);
-		return float((w * GetWidthCoef()) + ((double)w - glyphInfo->getAdvance()));
+		return float((w * GetWidthCoef()) + glyphInfo->getAdvance());
 	}
 
 	if (currentGlyph.OurFont)
