@@ -12,20 +12,9 @@
 extern u32 TextureDimension;
 thread_local xr_vector<u32> FontBitmap;
 
-FT_Library FreetypeLib = nullptr;
-
-bool CGameFont::bFreetypeInitialized = false;
-
-void CGameFont::InitializeFreetype()
-{
-	FT_Error Error = FT_Init_FreeType(&FreetypeLib);
-	R_ASSERT2(Error == 0, "Freetype2 initialize failed");
-}
 
 #define DI2PX(x) float(iFloor((x + 1) * float(Device.TargetWidth) * 0.5f))
 #define DI2PY(y) float(iFloor((y + 1) * float(Device.TargetHeight) * 0.5f))
-
-ENGINE_API Fvector2	g_current_font_scale = { 1.0f, 1.0f };
 
 CGameFont::CGameFont(const char* section, u32 flags) : Name(section), LineSpacing(1.f), LetterSpacing(0.f)
 {
@@ -45,14 +34,10 @@ CGameFont::CGameFont(const char* section, u32 flags) : Name(section), LineSpacin
 	// Set font shader and style
 	Data.Shader = xr_strdup(pSettings->r_string(section, "shader"));
 
-	Data.Style = nullptr;
-	if (pSettings->line_exist(section, "style"))
-		Data.Style = xr_strdup(pSettings->r_string(section, "style"));
-
 	// Read font size
 	Data.Size = 14;
 	if (pSettings->line_exist(section, "size"))
-		Data.Size = (u16)pSettings->r_u32(section, "size");
+		Data.Size = pSettings->r_u32(section, "size");
 	
 	if (pSettings->line_exist(section, "opentype"))
 		Data.OpenType = pSettings->r_bool(section, "opentype");
@@ -65,30 +50,24 @@ CGameFont::CGameFont(const char* section, u32 flags) : Name(section), LineSpacin
 
 	// Init
 	pFontRender = RenderFactory->CreateFontRender();
-	Prepare(Data.Name, Data.Shader, Data.Style, Data.Size);
+	Prepare(Data.Name, Data.Shader, Data.Size);
 }
 
 CGameFont::~CGameFont()
 {
 	// Shading
-	FT_Done_Face(OurFont);
+	destroyFont(currentGlyph.OurFont);
 
 	RenderFactory->DestroyFontRender(pFontRender);
 	pFontRender = nullptr;
 
 	xr_free(Data.Shader);
-	xr_free(Data.Style);
 	xr_free(Data.Name);
 }
 
 void CGameFont::ReInit()
 {
-	Prepare(Data.Name, Data.Shader, Data.Style, Data.Size);
-}
-
-void CGameFont::Prepare(const char* name, const char* shader, const char* style, u32 size)
-{
-	Initialize2(name, shader, style, size);
+	Prepare(Data.Name, Data.Shader, Data.Size);
 }
 
 wchar_t TranslateSymbolUsingCP1251(char Symbol);
@@ -140,65 +119,20 @@ bool GetDisplayMetricsSDL3(float& width_mm, float& height_mm, float& width_px, f
 	return true;
 }
 
-void CGameFont::Initialize2(const char* name, const char* shader, const char* style, u32 size)
+void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 {
-	FontBitmap.resize(TextureDimension * TextureDimension);
-	if (!bFreetypeInitialized)
-	{
-		InitializeFreetype();
-		bFreetypeInitialized = true;
-	}
-
-	ZeroMemory(&Style, sizeof(Style));
-	Size = size;
-
-	if (style != nullptr)
-	{
-		xr_string StyleDesc(style);
-		xr_vector<xr_string> StyleTokens = split(StyleDesc, '|');
-		for (const xr_string& token : StyleTokens)
-		{
-			if (token == "bold")
-			{
-				Style.bold = 1;
-			}
-			else if (token == "italic")
-			{
-				Style.italic = 1;
-			}
-			else if (token == "underline")
-			{
-				Style.underline = 1;
-			}
-			else if (token == "strike")
-			{
-				Style.strike = 1;
-			}
-		}
-	}
-	ZeroMemory(FontBitmap.data(), sizeof(u32) * (TextureDimension * TextureDimension));
+	string128 textureName;
+	xr_sprintf(textureName, "$user$%s-%u", name, size);
 
 	// есть кучу способов высчитать размер шрифта для скейлинга
 	// 1. основываясь на DPI(PPI), однако, как не вычисляй его он всегда считается исходя из разрешения моника(системы) и 23 дюймов(мб с дровами на моник - из реальных дюймов)
 	// 2. основываясь на том, как ПЫС делают скейлинг из UI_BASE_HEIGHT/UI_BASE_WIDTH и тд...
-#ifdef IXR_WINDOWS
-	SetProcessDPIAware();
-	HDC hDCScreen = GetDC(NULL);
-
-	auto Hmm = (float)GetDeviceCaps(hDCScreen, VERTSIZE);
-	auto Wmm = (float)GetDeviceCaps(hDCScreen, HORZSIZE);
-	auto Hpx = (float)GetDeviceCaps(hDCScreen, VERTRES);
-	auto Wpx = (float)GetDeviceCaps(hDCScreen, HORZRES);
-
-	ReleaseDC(NULL, hDCScreen);
-#else
 	float Hmm = 0.f;
 	float Wmm = 0.f;
 	float Hpx = 0.f;
 	float Wpx = 0.f;
 
 	GetDisplayMetricsSDL3(Wmm, Hmm, Wpx, Hpx);
-#endif
 
 	auto is_res_depend = !!READ_IF_EXISTS(pSettings, r_bool, Name, "res_depend", true);
 	auto is_dpi_depend = !!READ_IF_EXISTS(pSettings, r_bool, Name, "dpi_depend", !is_res_depend);
@@ -210,7 +144,6 @@ void CGameFont::Initialize2(const char* name, const char* shader, const char* st
 
 	auto fHeight = float(size * res_scale * ppi_scale);
 
-	CStringTable::LangName();
 	xr_string NameWithExt = CStringTable::LangName() + "\\" + name + ".ttf";
 
 	string_path FullPath;
@@ -229,175 +162,73 @@ void CGameFont::Initialize2(const char* name, const char* shader, const char* st
 		R_ASSERT3(FontFile != nullptr, "Can't find default font: %s", DefPath);
 	}
 
-	FT_Error FTError = FT_New_Memory_Face(FreetypeLib, (FT_Byte*)FontFile->pointer(), FontFile->length(), 0, &OurFont);
-	R_ASSERT3(FTError == 0, "FT_New_Memory_Face return error", FullPath);
+	currentGlyph.OurFont = msdfgen::loadFontData(g_FontManager->ftHandle, (msdfgen::byte*)FontFile->pointer(), FontFile->length());
 
-	u32 TargetX = 0;
-	u32 TargetY = 0;
-	u32 TargetX2 = 0;
-	u32 TargetY2 = 0;
+	Charset currentCharset;
+	msdfgen::GlyphIndex glyphID;
 
-	FT_Size_RequestRec req;
-	req.type = FT_SIZE_REQUEST_TYPE_CELL;
-	req.width = 0;
-	req.height = (uint32_t)fHeight * 64;
-	req.horiResolution = 0;
-	req.vertResolution = 0;
-	FT_Request_Size(OurFont, &req);
-#define FT_CEIL(X)  (((X + 63) & -64) / 64)
+	u32 glyphsCount = 0;
+	msdfgen::getGlyphCount(glyphsCount, currentGlyph.OurFont);
 
-	float FontSizeInPixels = (float)(OurFont->size->metrics.ascender - OurFont->size->metrics.descender) / 64.0f;
-
-	auto CopyGlyphImageToAtlas = [&TargetX, &TargetX2, &TargetY, &TargetY2, FontSizeInPixels](FT_Bitmap& GlyphBitmap)
-		{
-			TargetX2 = TargetX + GlyphBitmap.width;
-			if (TargetX2 >= TextureDimension)
-			{
-				TargetX = 0;
-				TargetX2 = GlyphBitmap.width;
-				TargetY += (u32)FontSizeInPixels + 5;
-
-				R_ASSERT2(TargetY <= TextureDimension, "Font too large, or dimension texture is too small");
-			}
-
-			u32 SourceX = 0;
-			u32 SourceY = 0;
-
-			TargetY2 = TargetY + (u32)FontSizeInPixels;
-			u32 TargetYSaved = TargetY;
-			TargetY = TargetY + u32(FontSizeInPixels - (float)GlyphBitmap.rows);
-
-			switch (GlyphBitmap.pixel_mode)
-			{
-			case FT_PIXEL_MODE_GRAY:
-			{
-				u8* SourceImage = GlyphBitmap.buffer;
-				for (u32 y = TargetY; y < TargetY2; y++, SourceY++)
-				{
-					for (u32 x = TargetX; x < TargetX2; x++, SourceX++)
-					{
-						u8 SourcePixel = SourceImage[(SourceY * GlyphBitmap.pitch) + SourceX];
-
-						u32 FinalPixel = SourcePixel;
-						FinalPixel |= (SourcePixel << 8);
-						FinalPixel |= (SourcePixel << 16);
-						FinalPixel |= (SourcePixel << 24);
-
-						FontBitmap[(y * TextureDimension) + x] = FinalPixel;
-					}
-					SourceX = 0;
-				}
-			}
-			break;
-			case FT_PIXEL_MODE_BGRA:
-			{
-				u32* SourceImage = (u32*)GlyphBitmap.buffer;
-				for (u32 y = TargetY; y < TargetY2; y++, SourceY++)
-				{
-					for (u32 x = TargetX; x < TargetX2; x++, SourceX++)
-					{
-						u32 SourcePixel = SourceImage[(SourceY * GlyphBitmap.pitch) + SourceX];
-
-						u8 Alpha = (SourcePixel & 0x000000FF);
-						u8 Red = (SourcePixel & 0x0000FF00) >> 8;
-						u8 Green = (SourcePixel & 0x00FF0000) >> 16;
-						u8 Blue = (SourcePixel & 0xFF000000) >> 24;
-
-						u32 FinalPixel = Alpha;
-						FinalPixel |= (u32(Blue) << 8);
-						FinalPixel |= (u32(Green) << 16);
-						FinalPixel |= (u32(Red) << 24);
-
-						FontBitmap[(y * TextureDimension) + x] = FinalPixel;
-					}
-					SourceX = 0;
-				}
-			}
-			break;
-			default:
-				break;
-			}
-
-			TargetY = TargetYSaved;
-		};
-
-	//const char* Format = FT_Get_Font_Format(OurFont);
-	u32 index = 0;
-	auto LoadGlyph = [&](FT_UInt glyphID)
+	for (u32 idx = 0x20; idx < glyphsCount; idx++)
 	{
-		u32 TrueGlyph = glyphID;
-		if (Data.OpenType)
+		if (getGlyphIndex(glyphID, currentGlyph.OurFont, idx))
 		{
-			// Если символ входит в CP1251 (0-255) — конвертируем
-			if (glyphID <= 0xFF)
-			{
-				TrueGlyph = TranslateSymbolUsingCP1251((char)glyphID);
-			}
+			currentCharset.add(idx);
 		}
-
-		FT_UInt FreetypeCharacter = FT_Get_Char_Index(OurFont, TrueGlyph);
-		if (FreetypeCharacter == 0 && glyphID != 0)
-		{
-			Msg("! Glyph not found: %d, TrueGlyph: %d", glyphID, TrueGlyph);
-			return;
-		}
-
-		FTError = FT_Load_Glyph(OurFont, FreetypeCharacter, FT_LOAD_RENDER | FT_LOAD_TARGET_NORMAL);
-		R_ASSERT3(FTError == 0, "FT_Load_Glyph return error", FullPath);
-		FT_GlyphSlot Glyph = OurFont->glyph;
-		FT_Glyph_Metrics& GlyphMetrics = Glyph->metrics;
-
-		CopyGlyphImageToAtlas(Glyph->bitmap);
-
-		RECT region;
-		region.left = TargetX;
-		region.right = TargetX + Glyph->bitmap.width;
-		region.top = TargetY;
-		region.bottom = long(TargetY + FontSizeInPixels);
-
-		ABC widths;
-		widths.abcA = FT_CEIL(GlyphMetrics.horiBearingX);
-		widths.abcB = Glyph->bitmap.width;
-		widths.abcC = FT_CEIL(GlyphMetrics.horiAdvance) - widths.abcB - widths.abcA;
-
-		int GlyphTopScanlineOffset = int(FontSizeInPixels - Glyph->bitmap.rows);
-		int yOffset = -Glyph->bitmap_top - GlyphTopScanlineOffset;
-		yOffset += (int)FontSizeInPixels; // Return back to the center pos
-		yOffset -= (int)(FontSizeInPixels / 4);
-
-		GlyphData[glyphID] = { region, widths, yOffset };
-
-		TargetX = TargetX2;
-		TargetX += 4;
-	};
-
-	auto glyphID = FT_Get_First_Char(OurFont, &index);
-	while(index != 0)
-	{
-		LoadGlyph(glyphID);
-		glyphID = FT_Get_Next_Char(OurFont, glyphID, &index);
 	}
 
-	fCurrentHeight = FontSizeInPixels;
+	// Storage for glyph geometry and their coordinates in the atlas;
+	// FontGeometry is a helper class that loads a set of glyphs from a single font.
+	// It can also be used to get additional font metrics, kerning information, etc.
+	FontGeometry fontGeometry(&currentGlyph.GlyphData);
+	fontGeometry.loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
+	// Apply MSDF edge coloring. See edge-coloring.h for other coloring strategies.
+	const double maxCornerAngle = 3.0;
+	for (GlyphGeometry& glyph : currentGlyph.GlyphData)
+		glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, 0);
+	// TightAtlasPacker class computes the layout of the atlas.
+	TightAtlasPacker packer;
+	packer.setDimensionsConstraint(DimensionsConstraint::SQUARE);
+	packer.setMinimumScale(24.0);
+	packer.setPixelRange(2.0);
+	packer.setMiterLimit(1.0);
+	packer.pack(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
+	// Get final atlas dimensions
+	int width = 0, height = 0;
+	packer.getDimensions(width, height);
+	// The ImmediateAtlasGenerator class facilitates the generation of the atlas bitmap.
+	ImmediateAtlasGenerator<
+		float, // pixel type of buffer for individual glyphs depends on generator function
+		3, // number of atlas color channels
+		msdfGenerator, // function to generate bitmaps for individual glyphs
+		BitmapAtlasStorage<byte, 3> // class that stores the atlas bitmap
+		// For example, a custom atlas storage class that stores it in VRAM can be used.
+	> generator(width, height);
+	// GeneratorAttributes can be modified to change the generator's default settings.
+	GeneratorAttributes attributes;
+	generator.setAttributes(attributes);
+	generator.setThreadCount(4);
+	// Generate atlas bitmap
+	generator.generate(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
+	// The atlas bitmap can now be retrieved via atlasStorage as a BitmapConstRef.
+	// The glyphs array (or fontGeometry) contains positioning data for typesetting text.
+	msdfgen::BitmapConstSection<byte, 3> bitmap = generator.atlasStorage();
 
-	string128 textureName;
-	xr_sprintf(textureName, "$user$%s", Name); //#TODO optimize
+	fCurrentHeight = float(packer.getScale()) * size;
 
-	auto TargetDemensionY = 16u;
+	string128 texFileName;
+	xr_strconcat(texFileName, textureName, ".bmp");
 
-	while (TargetDemensionY < TargetY2) {
-		TargetDemensionY *= 2u;
-	}
-#ifdef DEBUG
-	Msg("* Font %s Y size [%d - %d]", Name, TargetDemensionY, TargetY2);
-#endif
-	R_ASSERT2(TargetDemensionY <= TextureDimension, "Font too large, or dimension texture is too small");
+	string_path atlasDest;
+	FS.update_path(atlasDest, "$logs$", texFileName);
+	msdfgen::saveBmp(bitmap, atlasDest);
 
-	pFontRender->CreateFontAtlas(TextureDimension, TargetDemensionY, textureName, FontBitmap.data());
-
+	pFontRender->CreateFontAtlas(width, height, textureName, FontBitmap.data());
 
 	FS.r_close(FontFile);
 	pFontRender->Initialize(shader, textureName);
+	g_FontManager->FontGlyphs[textureName] = currentGlyph;
 }
 
 void CGameFont::OutSet(float x, float y)
@@ -420,18 +251,6 @@ void CGameFont::OnRender()
 		pFontRender->OnRender(*this);
 		strings.clear();
 	}
-}
-
-u16 CGameFont::GetCutLengthPos(float fTargetWidth, const char* pszText)
-{
-
-	return 0;
-}
-
-u16 CGameFont::SplitByWidth(u16* puBuffer, u16 uBufferSize, float fTargetWidth, const char* pszText)
-{
-
-	return 0;
 }
 
 void CGameFont::MasterOut(
@@ -554,15 +373,16 @@ void CGameFont::SetHeight(float S)
 	}
 }
 
-const CGameFont::Glyph* CGameFont::GetGlyphInfo(int ch)
+const GlyphGeometry* CGameFont::GetGlyphInfo(int ch)
 {
-	auto symbolInfoIterator = GlyphData.find(ch);
-	if (symbolInfoIterator == GlyphData.end())
+	for (GlyphGeometry g : currentGlyph.GlyphData)
 	{
-		return nullptr;
+		if (g.getGlyphIndex().getIndex() == ch)
+		{
+			return &g;
+		}
 	}
-
-	return &symbolInfoIterator->second;
+	return nullptr;
 }
 
 bool CGameFont::GetAtlasTexSize(u32& outW, u32& outH) const
@@ -580,7 +400,7 @@ float CGameFont::WidthOf(int ch)
 	if (ch == '\t' || ch == '\n')
 		return 0.f;
 
-	const Glyph* glyphInfo = GetGlyphInfo(ch);
+	const GlyphGeometry* glyphInfo = GetGlyphInfo(ch);
 	if (!glyphInfo)
 	{
 		glyphInfo = GetGlyphInfo(TranslateSymbolUsingCP1251(ch));
@@ -588,12 +408,17 @@ float CGameFont::WidthOf(int ch)
 
 	if (glyphInfo)
 	{
-		return float(glyphInfo->Abc.abcA + (glyphInfo->Abc.abcB * GetWidthCoef()) + glyphInfo->Abc.abcC);
+		int w, h = 0;
+		glyphInfo->getBoxSize(w, h);
+		return float((w * GetWidthCoef()) + ((double)w - glyphInfo->getAdvance()));
 	}
 
-	if (OurFont && OurFont->glyph)
-		return float(OurFont->glyph->metrics.width) / 64.f;
-
+	if (currentGlyph.OurFont)
+	{
+		msdfgen::FontMetrics metrics;
+		getFontMetrics(metrics, currentGlyph.OurFont);
+		return metrics.emSize;
+	}
 	return 0.f;
 }
 
@@ -624,13 +449,10 @@ float CGameFont::WidthOf(const char* str, float icon_size_coef)
 		length = DynamicFontLen(wideStr);
 		for (int i = 0; i < length; i++)
 		{
-			if (g_FontManager->GamepadButtonMappings[wideStr[i]] && 
-				wideStr[i] >= GAMEPAD_GLYPH_START && wideStr[i] <= GAMEPAD_GLYPH_END)
+			float icon_sz = GetGamepadIconSize(wideStr[i], icon_size_coef);
+			if (!fis_zero(icon_sz))
 			{
-				Frect rect;
-				shared_str fn;
-				g_pGamePersistent->GetTextureParams(g_FontManager->GamepadButtonMappings[wideStr[i]], rect, fn);
-				size += sizeOfImage(rect, icon_size_coef).x;
+				size += icon_sz;
 			}
 			else
 			{
@@ -652,12 +474,10 @@ float CGameFont::WidthOf(const char* str, float icon_size_coef)
 				(s[2] >= 0x80 && s[2] <= 0xFF))
 			{
 				u32 cp = 0xE000 + (s[1] - 0x80 == 0 ? 0 : s[1] - 0x41) + (s[2] - 0x80);
-				if (g_FontManager->GamepadButtonMappings[cp])
+				float icon_sz = GetGamepadIconSize(cp, icon_size_coef);
+				if (!fis_zero(icon_sz))
 				{
-					Frect rect;
-					shared_str fn;
-					g_pGamePersistent->GetTextureParams(g_FontManager->GamepadButtonMappings[cp], rect, fn);
-					size += sizeOfImage(rect, icon_size_coef).x;
+					size += icon_sz;
 					i += 2;
 				}
 			}
@@ -766,4 +586,17 @@ wchar_t TranslateSymbolUsingCP1251(char Symbol)
 	}
 
 	return wchar_t(RawSymbol - 0xc0) + 0x410;
+}
+
+float CGameFont::GetGamepadIconSize(int code, float icon_size_coef)
+{
+	if (g_FontManager->GamepadButtonMappings[code] &&
+		code >= GAMEPAD_GLYPH_START && code <= GAMEPAD_GLYPH_END)
+	{
+		Frect rect;
+		shared_str fn;
+		g_pGamePersistent->GetTextureParams(g_FontManager->GamepadButtonMappings[code], rect, fn);
+		return sizeOfImage(rect, icon_size_coef).x;
+	}
+	return 0.f;
 }

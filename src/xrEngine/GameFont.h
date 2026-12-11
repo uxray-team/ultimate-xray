@@ -1,34 +1,19 @@
 #pragma once
 #include "../Include/xrRender/FontRender.h"
+#include <msdf-atlas-gen/msdf-atlas-gen.h>
 
 struct FT_FaceRec_;
 using FT_Face = FT_FaceRec_*;
+using namespace msdf_atlas;
 
-#ifndef IXR_WINDOWS
-struct ABC
-{
-    int abcA;
-    u32 abcB;
-    int abcC;
-};
-#endif
 #define GAMEPAD_GLYPH_START 57344
 #define GAMEPAD_GLYPH_END 57535
-
-extern ENGINE_API Fvector2 g_current_font_scale;
 
 class ENGINE_API CGameFont final
 {
 	friend class dxFontRender;
 	friend class FontRender;
 
-	enum EStyle : u64
-	{
-		eBold = 4196692,
-		eStrike = 4196725,
-		eUnderline = 4196715,
-		eItalic = 4196708
-	};
 public:
 	enum EAligment
 	{
@@ -64,10 +49,9 @@ private:
 	struct BaseData
 	{
 		bool OpenType = false;
-		u16 Size;
+		u32 Size;
 		const char* Name;
 		const char* Shader;
-		const char* Style;
 	};
 
 	BaseData Data;
@@ -97,7 +81,6 @@ public:
 	{
 		fsDeviceIndependent = 1 << 0, //#DELETE_ME deprecated
 		fsValid = 1 << 1,
-		fsMultibyte = 1 << 2,
 		fsForceDWORD = u32(-1)
 	};
 	
@@ -137,10 +120,6 @@ public:
 			const char* fmt,
 			va_list p
 		);
-
-	bool IsMultibyte() { return uFlags & fsMultibyte;}
-	u16 SplitByWidth(u16* puBuffer, u16 uBufferSize, float fTargetWidth, const char* pszText);
-	u16 GetCutLengthPos(float fTargetWidth, const char* pszText);
 
 	void SetGradient(bool val) { bGradientEnabled = val; }
 	void SetGradientMode(EGradientMode mode) { eGradientMode = mode; }
@@ -206,25 +185,12 @@ public:
 
 	void Clear() { xrCriticalSectionGuard g(&s_cs); strings.clear(); }
 
-	struct Style
+	struct FontGlyph
 	{
-		u32 bold : 1;
-		u32 italic : 1;
-		u32 underline : 1;
-		u32 strike : 1;
+		msdfgen::FontHandle* OurFont;
+		std::vector<GlyphGeometry> GlyphData;
+		//xr_map<int, Glyph> GlyphData;
 	};
-
-	struct Glyph
-	{
-		RECT TextureCoord;
-		ABC Abc;
-		int yOffset;
-	};
-
-	IC u32 GetSize()
-	{
-		return Size;
-	}
 
 	IC float GetLetterSpacing()
 	{
@@ -246,17 +212,12 @@ public:
 		LineSpacing = spacing;
 	}
 
-	IC Style GetStyle()
-	{
-		return Style;
-	}
-
 	IC const char* GetName()
 	{
 		return Name;
 	}
 
-	const Glyph* GetGlyphInfo(int ch);
+	const GlyphGeometry* GetGlyphInfo(int ch);
 	bool GetAtlasTexSize(u32& outW, u32& outH) const;
 
 	// returns symbol width in pixels
@@ -265,23 +226,14 @@ public:
 
 	Fvector2 sizeOfImage(Frect rect, float coef);
 
+	float GetGamepadIconSize(int code, float icon_size_coef);
 private:
 	float LetterSpacing = 0; //that must be in CUIText from new font system
 	float LineSpacing = 0; //that must be in CUIText from new font system
 
 	const char* Name; //#TODO change type
 
-	u32 Size;
-	Style Style;
-	FT_Face OurFont;
+	FontGlyph currentGlyph;
 
-	xr_map<int, Glyph> GlyphData;
-
-	void Prepare(const char* name, const char* shader, const char* style, u32 size);
-	void Initialize(const char* name, const char* shader, const char* style, u32 size);
-	void Initialize2(const char* name, const char* shader, const char* style, u32 size);
-
-	static bool bFreetypeInitialized;
-
-	static void InitializeFreetype();
+	void Prepare(const char* name, const char* shader, u32 size);
 };

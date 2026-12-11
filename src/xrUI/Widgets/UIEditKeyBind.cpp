@@ -19,29 +19,20 @@ CUIEditKeyBind::CUIEditKeyBind(bool bPrim)
 
 UI_API u32 cut_string_by_length(CGameFont* pFont, const char* src, LPSTR dst, u32 dst_size, float length)
 {
-	if ( pFont->IsMultibyte() ) {
-		u16 nPos = pFont->GetCutLengthPos( length, src );
-		VERIFY( nPos < dst_size );
-		strncpy_s( dst, dst_size, src , nPos );
-		dst[ nPos ] = '\0';
-		return nPos;
-	} else {
+	float	text_len					= pFont->WidthOf(src);
+	UI().ClientToScreenScaledWidth		(text_len);
+	VERIFY								(xr_strlen(src)<=dst_size);
+	xr_strcpy							(dst, dst_size, src);
 
-		float	text_len					= pFont->WidthOf(src);
-		UI().ClientToScreenScaledWidth		(text_len);
-		VERIFY								(xr_strlen(src)<=dst_size);
-		xr_strcpy							(dst, dst_size, src);
-
-		while(text_len > length)
-		{
-			dst[xr_strlen(dst)-1]			= 0;
-			VERIFY							(xr_strlen(dst));
-			text_len						= pFont->WidthOf(dst);
-			UI().ClientToScreenScaledWidth	(text_len);
-		}
-
-		return xr_strlen(dst);
+	while(text_len > length)
+	{
+		dst[xr_strlen(dst)-1]			= 0;
+		VERIFY							(xr_strlen(dst));
+		text_len						= pFont->WidthOf(dst);
+		UI().ClientToScreenScaledWidth	(text_len);
 	}
+
+	return xr_strlen(dst);
 }
 
 void CUIEditKeyBind::SetText(const char* text)

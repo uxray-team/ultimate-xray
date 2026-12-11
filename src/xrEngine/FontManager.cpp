@@ -1,17 +1,16 @@
 #include "stdafx.h"
 #include "FontManager.h"
 #include "../xrCore/FormatParsers/XML/xrXMLParser.h"
-#include <freetype/freetype.h>
-#include <freetype/ftmodapi.h>
 
 ENGINE_API CFontManager* g_FontManager = nullptr;
 
-u32 TextureDimension = 2048u * 2u;
+u32 TextureDimension = 2048u;
 
 CFontManager::CFontManager()
 {
 	PROF_EVENT("CFontManager::CFontManager");
 	g_FontManager = this;
+	ftHandle = msdfgen::initializeFreetype();
 
 	CXml xml;
 	if (xml.Load(CONFIG_PATH, UI_PATH, "ascii_mappings\\controller_mapping.xml"))
@@ -42,6 +41,7 @@ CFontManager::~CFontManager()
 	}
 	Fonts.clear();
 	GamepadButtonMappings.clear();
+	deinitializeFreetype(ftHandle);
 }
 
 void CFontManager::InitializeFonts()

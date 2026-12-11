@@ -172,88 +172,9 @@ void CUILines::ParseText(bool force)
 
 	if (uFlags.test(flRecognizeNewLine))
 	{
-		if (m_pFont->IsMultibyte())
-		{
-			CUILine* ptmp_line = new CUILine();
-			int vsz = (int)line->m_subLines.size();
-			VERIFY(vsz);
-			for (int i = 0; i < vsz; i++)
-			{
-				char* pszTemp = nullptr;
-				const u32 tcolor = line->m_subLines[i].m_color;
-				char szTempLine[4096], * pszSearch = nullptr;
-				size_t llen = xr_strlen(line->m_subLines[i].m_text.c_str());
-				VERIFY(llen < 4096);
-				xr_strcpy(szTempLine, line->m_subLines[i].m_text.c_str());
-				pszSearch = szTempLine;
-				while ((pszTemp = strstr(pszSearch, "\\n")) != nullptr)
-				{
-					bNewLines = true;
-					*pszTemp = '\0';
-					ptmp_line->AddSubLine(pszSearch, tcolor, m_textIconSize);
-					pszSearch = pszTemp + 2;
-				}
-				ptmp_line->AddSubLine(pszSearch, tcolor, m_textIconSize);
-			}
-			line->Clear();
-			xr_free(line);
-			line = ptmp_line;
-		}
-		else
-		{
-			line->ProcessNewLines();
-		}
+		line->ProcessNewLines();
 	}
 
-	if (m_pFont->IsMultibyte()) {
-#define UBUFFER_SIZE 100
-		u16	aMarkers[UBUFFER_SIZE];
-		CUILine tmp_line;
-		char szTempLine[4096];
-		float fTargetWidth = 1.0f;
-		UI().ClientToScreenScaledWidth(fTargetWidth);
-		VERIFY((m_wndSize.x > 0) && (fTargetWidth > 0));
-		fTargetWidth = m_wndSize.x / fTargetWidth;
-		int vsz = (int)line->m_subLines.size();
-		VERIFY(vsz);
-		if ((vsz > 1) && (!bNewLines)) { // only colored line, pizdets
-			for (int i = 0; i < vsz; i++) {
-				const char* pszText = line->m_subLines[i].m_text.c_str();
-				const u32 tcolor = line->m_subLines[i].m_color;
-				VERIFY(pszText);
-				tmp_line.AddSubLine(pszText, tcolor, m_textIconSize);
-			}
-			m_lines.push_back(tmp_line);
-			tmp_line.Clear();
-		}
-		else {
-			for (int i = 0; i < vsz; i++) {
-				const char* pszText = line->m_subLines[i].m_text.c_str();
-				const u32 tcolor = line->m_subLines[i].m_color;
-				u16 uFrom = 0, uPartLen = 0;
-				VERIFY(pszText);
-				u16 nMarkers = m_pFont->SplitByWidth(aMarkers, UBUFFER_SIZE, fTargetWidth, pszText);
-				for (u16 j = 0; j < nMarkers; j++) {
-					uPartLen = aMarkers[j] - uFrom;
-					VERIFY((uPartLen > 0) && (uPartLen < 4096));
-					strncpy_s(szTempLine, pszText + uFrom, uPartLen);
-					szTempLine[uPartLen] = '\0';
-					tmp_line.AddSubLine(szTempLine, tcolor, m_textIconSize);
-					m_lines.push_back(tmp_line);
-					tmp_line.Clear();
-					// Compiler bug :)
-#pragma warning( disable : 4244 )
-					uFrom += uPartLen;
-#pragma warning( default : 4244 )
-				}
-				strncpy_s(szTempLine, pszText + uFrom, 4096);
-				tmp_line.AddSubLine(szTempLine, tcolor, m_textIconSize);
-				m_lines.push_back(tmp_line);
-				tmp_line.Clear();
-			}
-		}
-	}
-	else
 	{
 		float max_width = m_wndSize.x;
 		u32 sbl_cnt = (int)line->m_subLines.size();
