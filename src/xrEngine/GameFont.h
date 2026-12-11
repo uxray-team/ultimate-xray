@@ -217,6 +217,7 @@ public:
 		return Name;
 	}
 
+	FontGeometry* geom = nullptr;
 	const GlyphGeometry* GetGlyphInfo(int ch);
 	bool GetAtlasTexSize(u32& outW, u32& outH) const;
 

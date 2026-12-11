@@ -58,7 +58,7 @@ void dxFontRender::CreateFontAtlas(u32 width, u32 height, const char* name, void
 	rhiDesc.Height = height;
 	rhiDesc.Depth = 1;
 	rhiDesc.MipLevels = 1;
-	rhiDesc.Format = ERHI_FORMAT::B8G8R8A8_UNORM;
+	rhiDesc.Format = ERHI_FORMAT::B8G8R8X8_UNORM;
 	rhiDesc.Usage = ERHI_USAGE::USAGE_DEFAULT;
 	rhiDesc.BindFlags = ERHI_BIND_FLAG::SHADER_RESOURCE;
 	rhiDesc.CPUAccessFlags = 0;
@@ -66,7 +66,7 @@ void dxFontRender::CreateFontAtlas(u32 width, u32 height, const char* name, void
 
 	RHISubResource FontData;
 	FontData.Data = bitmap;
-	FontData.DataSize = width * 4;
+	FontData.DataSize = width * 3;
 
 	IRHISurface* rhiSurface = GRHI->CreateTexture2D(rhiDesc, FontData);
 	if (!rhiSurface)
@@ -238,10 +238,10 @@ void dxFontRender::RenderBase(CGameFont& owner)
 				glyphInfo->getBoxRect(l, t, r, b);
 
 				float u1 = float(l) / fWidth;
-				float u2 = float(r) / fWidth;
+				float u2 = float(l+r) / fWidth;
 
 				float v1 = float(t) / fHeight;
-				float v2 = float(b) / fHeight;
+				float v2 = float(t+b) / fHeight;
 
 				if (str.gradientMode == CGameFont::gm_horz)
 				{ 

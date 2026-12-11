@@ -181,8 +181,8 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// Storage for glyph geometry and their coordinates in the atlas;
 	// FontGeometry is a helper class that loads a set of glyphs from a single font.
 	// It can also be used to get additional font metrics, kerning information, etc.
-	FontGeometry fontGeometry(&currentGlyph.GlyphData);
-	fontGeometry.loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
+	geom = new FontGeometry(&currentGlyph.GlyphData);
+	geom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
 	// Apply MSDF edge coloring. See edge-coloring.h for other coloring strategies.
 	const double maxCornerAngle = 3.0;
 	for (GlyphGeometry& glyph : currentGlyph.GlyphData)
@@ -215,7 +215,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// The glyphs array (or fontGeometry) contains positioning data for typesetting text.
 	msdfgen::BitmapConstSection<byte, 3> bitmap = generator.atlasStorage();
 
-	fCurrentHeight = float(packer.getScale()) * size;
+	fCurrentHeight = float(packer.getScale()) / fHeight;
 
 	string128 texFileName;
 	xr_strconcat(texFileName, textureName, ".bmp");
@@ -224,7 +224,12 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	FS.update_path(atlasDest, "$logs$", texFileName);
 	msdfgen::saveBmp(bitmap, atlasDest);
 
-	pFontRender->CreateFontAtlas(width, height, textureName, FontBitmap.data());
+	std::vector<byte> pixels(3 * bitmap.width * bitmap.height);
+	bitmap.reorient(msdfgen::Y_DOWNWARD);
+	for (int y = 0; y < bitmap.height; ++y)
+		memcpy(&pixels[3 * bitmap.width * y], bitmap(0, y), 3 * bitmap.width);
+
+	pFontRender->CreateFontAtlas(width, height, textureName, pixels.data());
 
 	FS.r_close(FontFile);
 	pFontRender->Initialize(shader, textureName);
@@ -375,14 +380,7 @@ void CGameFont::SetHeight(float S)
 
 const GlyphGeometry* CGameFont::GetGlyphInfo(int ch)
 {
-	for (GlyphGeometry g : currentGlyph.GlyphData)
-	{
-		if (g.getGlyphIndex().getIndex() == ch)
-		{
-			return &g;
-		}
-	}
-	return nullptr;
+	return geom->getGlyph(ch);
 }
 
 bool CGameFont::GetAtlasTexSize(u32& outW, u32& outH) const
