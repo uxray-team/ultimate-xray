@@ -235,7 +235,7 @@ void dxFontRender::RenderBase(CGameFont& owner)
 				float X2 = X + (width * owner.GetWidthCoef());
 
 				double l, t, r, b = 0.0;
-				glyphInfo->getQuadAtlasBounds(l, t, r, b);
+				glyphInfo->getQuadAtlasBounds(l, b, r, t);
 
 				float u1 = float(l) / fWidth;
 				float u2 = float(r) / fWidth;

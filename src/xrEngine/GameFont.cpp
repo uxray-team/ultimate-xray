@@ -196,7 +196,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	TightAtlasPacker packer;
 	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
 	packer.setMinimumScale(24.0);
-	packer.setPixelRange(1.0);
+	packer.setPixelRange(2.0);
 	packer.setMiterLimit(1.0);
 	packer.pack(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
 	// Get final atlas dimensions
@@ -205,9 +205,9 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// The ImmediateAtlasGenerator class facilitates the generation of the atlas bitmap.
 	ImmediateAtlasGenerator<
 		float, // pixel type of buffer for individual glyphs depends on generator function
-		3, // number of atlas color channels
+		4, // number of atlas color channels
 		msdfGenerator, // function to generate bitmaps for individual glyphs
-		BitmapAtlasStorage<byte, 3> // class that stores the atlas bitmap
+		BitmapAtlasStorage<byte, 4> // class that stores the atlas bitmap
 		// For example, a custom atlas storage class that stores it in VRAM can be used.
 	> generator(width, height);
 	// GeneratorAttributes can be modified to change the generator's default settings.
@@ -230,9 +230,9 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	msdfgen::saveBmp(bitmap, atlasDest);
 
 	bitmap.reorient(msdfgen::Y_DOWNWARD);
-	std::vector<byte> pixels(3 * bitmap.width * bitmap.height);
+	std::vector<byte> pixels(4 * bitmap.width * bitmap.height);
 	for (int y = 0; y < bitmap.height; ++y)
-		memcpy(&pixels[3 * bitmap.width * y], bitmap(0, y), 3 * bitmap.width);
+		memcpy(&pixels[4 * bitmap.width * y], bitmap(0, y), 4 * bitmap.width);
 
 	pFontRender->CreateFontAtlas(width, height, textureName, pixels.data());
 

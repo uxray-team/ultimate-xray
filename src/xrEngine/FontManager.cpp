@@ -1,10 +1,18 @@
 #include "stdafx.h"
 #include "FontManager.h"
 #include "../xrCore/FormatParsers/XML/xrXMLParser.h"
+#include "Render.h"
 
 ENGINE_API CFontManager* g_FontManager = nullptr;
 
 u32 TextureDimension = 2048u;
+
+bool enumFont(void* data, int idx, const char** item)
+{
+	xr_vector<shared_str>* fontsVec = (xr_vector<shared_str>*)data;
+	*item = (*fontsVec)[idx].c_str();
+	return true;
+}
 
 CFontManager::CFontManager()
 {
@@ -29,11 +37,53 @@ CFontManager::CFontManager()
 	pFontStat = nullptr;
 
 	TextureDimension = EngineExternal().GetFontAltasSize();
+
+	CImGuiManager::Instance().Subscribe("FontDebug", CImGuiManager::ERenderPriority::eMedium, [this]()
+		{
+			if (!Engine.External.EditorStates[static_cast<std::uint8_t>(EditorUI::Font)])
+			{
+				return;
+			}
+
+			if (!ImGui::Begin("FontDebug", &Engine.External.EditorStates[static_cast<std::uint8_t>(EditorUI::Shaders)], ImGuiWindowFlags_None)) {
+				ImGui::End();
+				return;
+			}
+
+			static int currIdx = -1;
+			xr_vector<shared_str> fontsVec;
+			for (const auto& el : Fonts)
+			{
+				fontsVec.push_back(el.first);
+			}
+			if (ImGui::Combo("Current Font", &currIdx, enumFont, &fontsVec, fontsVec.size()))
+			{
+			}
+			if (currIdx != -1)
+			{
+				CGameFont* font = GetFont(fontsVec[currIdx]);
+				if (ImGui::CollapsingHeader("Font Atlas"))
+				{
+					const char* fontName = xr_strlwr((char*)READ_IF_EXISTS(pSettings, r_string, font->GetName(), "name", font->GetName()));
+					u32 fontSize = READ_IF_EXISTS(pSettings, r_u32, font->GetName(), "size", 14);
+
+					string128 surface{};
+					xr_sprintf(surface, "$user$%s-%u", fontName, fontSize);
+
+					const auto surfaceParams = ::Render->getSurface(surface);
+					ImGui::Image(surfaceParams.Surface, { surfaceParams.w, surfaceParams.h });
+					ImGui::SetItemTooltip("Atlas info:\nName: %s\nWidth: %0.f\nHeight: %0.f", surface, surfaceParams.w, surfaceParams.h);
+				}
+			}
+			ImGui::End();
+		});
 }
 
 CFontManager::~CFontManager()
 {
 	Device.seqDeviceReset.Remove(this);
+
+	CImGuiManager::Instance().Unsubscribe("FontDebug");
 
 	for (auto& fontPair : Fonts) 
 	{
@@ -52,6 +102,7 @@ void CFontManager::InitializeFonts()
 	pFontSystem = GetFont(FontSystemName);
 	pFontSystem16 = GetFont(FontSystem16Name);
 	pFontStat = GetFont(FontStatName);
+
 }
 
 void CFontManager::Render()

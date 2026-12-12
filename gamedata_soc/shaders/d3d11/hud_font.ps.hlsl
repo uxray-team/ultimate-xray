@@ -18,7 +18,7 @@ float screenPxRange(float2 uv)
 // Pixel
 float4 main(p_TL I) : SV_Target
 {
-    float3 msd = s_base.Sample(smp_base, I.Tex0).rgb;
+    float4 msd = s_base.Sample(smp_base, I.Tex0);
     float sd = median(msd.x, msd.y, msd.z);
 
     float screenPxDistance = screenPxRange(I.Tex0) * (sd - 0.5);
