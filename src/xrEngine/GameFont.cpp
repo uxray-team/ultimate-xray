@@ -205,9 +205,9 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// The ImmediateAtlasGenerator class facilitates the generation of the atlas bitmap.
 	ImmediateAtlasGenerator<
 		float, // pixel type of buffer for individual glyphs depends on generator function
-		4, // number of atlas color channels
+		3, // number of atlas color channels
 		msdfGenerator, // function to generate bitmaps for individual glyphs
-		BitmapAtlasStorage<byte, 4> // class that stores the atlas bitmap
+		BitmapAtlasStorage<byte, 3> // class that stores the atlas bitmap
 		// For example, a custom atlas storage class that stores it in VRAM can be used.
 	> generator(width, height);
 	// GeneratorAttributes can be modified to change the generator's default settings.
@@ -229,12 +229,28 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	FS.update_path(atlasDest, "$logs$", texFileName);
 	msdfgen::saveBmp(bitmap, atlasDest);
 
-	bitmap.reorient(msdfgen::Y_DOWNWARD);
-	std::vector<byte> pixels(4 * bitmap.width * bitmap.height);
-	for (int y = 0; y < bitmap.height; ++y)
-		memcpy(&pixels[4 * bitmap.width * y], bitmap(0, y), 4 * bitmap.width);
+	FontBitmap.resize(width * height);
+	for (u32 y = 0; y < height; y++)
+	{
+		for (u32 x = 0; x < width; x++)
+		{
+			for (const byte* p = bitmap(0, y), *end = p + 3 * x; p < end; p += 3)
+			{
+				u8 Alpha = 255;
+				u8 Red = p[0];
+				u8 Green = p[1];
+				u8 Blue = p[2];
 
-	pFontRender->CreateFontAtlas(width, height, textureName, pixels.data());
+				u32 FinalPixel = Blue;
+				FinalPixel |= (u32(Green) << 8);
+				FinalPixel |= (u32(Red) << 16);
+				FinalPixel |= (u32(Alpha) << 24);
+
+				FontBitmap[(y * width) + (x + 1)] = FinalPixel;
+			}
+		}
+	}
+	pFontRender->CreateFontAtlas(width, height, textureName, FontBitmap.data());
 
 	FS.r_close(FontFile);
 	pFontRender->Initialize(shader, textureName);
