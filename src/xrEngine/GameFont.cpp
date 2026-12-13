@@ -9,10 +9,6 @@
 #include <freetype/freetype.h>
 #include <freetype/ftfntfmt.h>
 
-extern u32 TextureDimension;
-thread_local xr_vector<u32> FontBitmap;
-
-
 #define DI2PX(x) float(iFloor((x + 1) * float(Device.TargetWidth) * 0.5f))
 #define DI2PY(y) float(iFloor((y + 1) * float(Device.TargetHeight) * 0.5f))
 
@@ -56,8 +52,6 @@ CGameFont::CGameFont(const char* section, u32 flags) : Name(section), LineSpacin
 CGameFont::~CGameFont()
 {
 	// Shading
-	destroyFont(currentGlyph.OurFont);
-
 	RenderFactory->DestroyFontRender(pFontRender);
 	pFontRender = nullptr;
 
@@ -122,7 +116,7 @@ bool GetDisplayMetricsSDL3(float& width_mm, float& height_mm, float& width_px, f
 void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 {
 	string128 textureName;
-	xr_sprintf(textureName, "$user$%s-%u", name, size);
+	xr_sprintf(textureName, "$user$%s", name);
 
 	// есть кучу способов высчитать размер шрифта для скейлинга
 	// 1. основываясь на DPI(PPI), однако, как не вычисляй его он всегда считается исходя из разрешения моника(системы) и 23 дюймов(мб с дровами на моник - из реальных дюймов)
@@ -143,7 +137,15 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	auto ppi_scale = is_dpi_depend ? float(ppi) / 92.0f : 1.0f;
 
 	auto fHeight = float(size * res_scale * ppi_scale);
+	fCurrentHeight = fHeight;
 
+	if (g_FontManager->FontGlyphs.contains(textureName))
+	{
+		currentGlyph = g_FontManager->FontGlyphs[textureName];
+		pFontRender->CreateFontAtlas(currentGlyph.bitmapSize.x, currentGlyph.bitmapSize.y, textureName, currentGlyph.bitmap.data());
+		pFontRender->Initialize(shader, textureName);
+		return;
+	}
 	xr_string NameWithExt = CStringTable::LangName() + "\\" + name + ".ttf";
 
 	string_path FullPath;
@@ -186,8 +188,8 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// Storage for glyph geometry and their coordinates in the atlas;
 	// FontGeometry is a helper class that loads a set of glyphs from a single font.
 	// It can also be used to get additional font metrics, kerning information, etc.
-	geom = new FontGeometry(&currentGlyph.GlyphData);
-	geom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
+	currentGlyph.geom = new FontGeometry(&currentGlyph.GlyphData);
+	currentGlyph.geom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
 	// Apply MSDF edge coloring. See edge-coloring.h for other coloring strategies.
 	const double maxCornerAngle = 3.0;
 	for (GlyphGeometry& glyph : currentGlyph.GlyphData)
@@ -220,7 +222,6 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// The glyphs array (or fontGeometry) contains positioning data for typesetting text.
 	msdfgen::BitmapConstSection<byte, 3> bitmap = generator.atlasStorage();
 
-	fCurrentHeight = fHeight;
 
 	string128 texFileName;
 	xr_strconcat(texFileName, textureName, ".bmp");
@@ -229,7 +230,8 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	FS.update_path(atlasDest, "$logs$", texFileName);
 	msdfgen::saveBmp(bitmap, atlasDest);
 
-	FontBitmap.resize(width * height);
+	currentGlyph.bitmap.resize(width * height);
+	currentGlyph.bitmapSize.set(width, height);
 	for (u32 y = 0; y < height; y++)
 	{
 		for (u32 x = 0; x < width; x++)
@@ -246,11 +248,11 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 				FinalPixel |= (u32(Red) << 16);
 				FinalPixel |= (u32(Alpha) << 24);
 
-				FontBitmap[(y * width) + (x + 1)] = FinalPixel;
+				currentGlyph.bitmap[(y * width) + (x + 1)] = FinalPixel;
 			}
 		}
 	}
-	pFontRender->CreateFontAtlas(width, height, textureName, FontBitmap.data());
+	pFontRender->CreateFontAtlas(currentGlyph.bitmapSize.x, currentGlyph.bitmapSize.y, textureName, currentGlyph.bitmap.data());
 
 	FS.r_close(FontFile);
 	pFontRender->Initialize(shader, textureName);
@@ -401,7 +403,7 @@ void CGameFont::SetHeight(float S)
 
 const GlyphGeometry* CGameFont::GetGlyphInfo(int ch)
 {
-	return geom->getGlyph(ch);
+	return currentGlyph.geom->getGlyph(ch);
 }
 
 bool CGameFont::GetAtlasTexSize(u32& outW, u32& outH) const

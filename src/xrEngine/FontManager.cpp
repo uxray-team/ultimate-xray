@@ -5,8 +5,6 @@
 
 ENGINE_API CFontManager* g_FontManager = nullptr;
 
-u32 TextureDimension = 2048u;
-
 bool enumFont(void* data, int idx, const char** item)
 {
 	xr_vector<shared_str>* fontsVec = (xr_vector<shared_str>*)data;
@@ -35,8 +33,6 @@ CFontManager::CFontManager()
 	pFontSystem = nullptr;
 	pFontSystem16 = nullptr;
 	pFontStat = nullptr;
-
-	TextureDimension = EngineExternal().GetFontAltasSize();
 
 	CImGuiManager::Instance().Subscribe("FontDebug", CImGuiManager::ERenderPriority::eMedium, [this]()
 		{
@@ -88,6 +84,11 @@ CFontManager::~CFontManager()
 	for (auto& fontPair : Fonts) 
 	{
 		xr_delete(fontPair.second);
+	}
+	Fonts.clear();
+	for (auto& glyphPair : FontGlyphs)
+	{
+		destroyFont(glyphPair.second.OurFont);
 	}
 	Fonts.clear();
 	GamepadButtonMappings.clear();

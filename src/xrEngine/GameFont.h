@@ -189,6 +189,9 @@ public:
 	{
 		msdfgen::FontHandle* OurFont;
 		std::vector<GlyphGeometry> GlyphData;
+		FontGeometry* geom;
+		Ivector2 bitmapSize;
+		xr_vector<u32> bitmap;
 		//xr_map<int, Glyph> GlyphData;
 	};
 
@@ -217,7 +220,6 @@ public:
 		return Name;
 	}
 
-	FontGeometry* geom = nullptr;
 	const GlyphGeometry* GetGlyphInfo(int ch);
 	bool GetAtlasTexSize(u32& outW, u32& outH) const;
 
