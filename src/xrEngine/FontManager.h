@@ -13,7 +13,7 @@ public:
 	CGameFont* pFontStat;
 
 	xr_map<shared_str, CGameFont*> Fonts;
-	xr_map<shared_str, CGameFont::FontGlyph> FontGlyphs;
+	xr_map<shared_str, CGameFont::FontAtlas> FontAtlases;
 	xr_map<u16, shared_str> GamepadButtonMappings;
 
 	msdfgen::FreetypeHandle* ftHandle = nullptr;

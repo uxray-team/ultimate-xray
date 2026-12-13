@@ -185,14 +185,20 @@ public:
 
 	void Clear() { xrCriticalSectionGuard g(&s_cs); strings.clear(); }
 
-	struct FontGlyph
+	struct Glyph
 	{
-		msdfgen::FontHandle* OurFont;
-		std::vector<GlyphGeometry> GlyphData;
+		GlyphGeometry geometry;
+		Frect rectUV;
+		Fvector2 size;
+		//Frect rectSize;
+	};
+	struct FontAtlas
+	{
+		msdfgen::FontHandle* handle;
 		FontGeometry* fontGeom;
 		Ivector2 bitmapSize;
 		xr_vector<u32> bitmap;
-		//xr_map<int, Glyph> GlyphData;
+		xr_map<int, Glyph> glyphData;
 	};
 
 	IC float GetLetterSpacing()
@@ -220,7 +226,7 @@ public:
 		return Name;
 	}
 
-	const GlyphGeometry* GetGlyphInfo(int ch);
+	const Glyph* GetGlyphInfo(int ch);
 	bool GetAtlasTexSize(u32& outW, u32& outH) const;
 
 	// returns symbol width in pixels
@@ -236,7 +242,7 @@ private:
 
 	const char* Name; //#TODO change type
 
-	FontGlyph currentGlyph;
+	FontAtlas currentAtlas;
 
 	void Prepare(const char* name, const char* shader, u32 size);
 };

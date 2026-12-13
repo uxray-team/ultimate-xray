@@ -61,10 +61,9 @@ CFontManager::CFontManager()
 				if (ImGui::CollapsingHeader("Font Atlas"))
 				{
 					const char* fontName = xr_strlwr((char*)READ_IF_EXISTS(pSettings, r_string, font->GetName(), "name", font->GetName()));
-					u32 fontSize = READ_IF_EXISTS(pSettings, r_u32, font->GetName(), "size", 14);
 
 					string128 surface{};
-					xr_sprintf(surface, "$user$%s-%u", fontName, fontSize);
+					xr_sprintf(surface, "$user$%s", fontName);
 
 					const auto surfaceParams = ::Render->getSurface(surface);
 					ImGui::Image(surfaceParams.Surface, { surfaceParams.w, surfaceParams.h });
@@ -86,9 +85,9 @@ CFontManager::~CFontManager()
 		xr_delete(fontPair.second);
 	}
 	Fonts.clear();
-	for (auto& glyphPair : FontGlyphs)
+	for (auto& atlasPair : FontAtlases)
 	{
-		destroyFont(glyphPair.second.OurFont);
+		destroyFont(atlasPair.second.handle);
 	}
 	Fonts.clear();
 	GamepadButtonMappings.clear();
@@ -144,8 +143,8 @@ CGameFont* CFontManager::CloneFont(const shared_str& name)
 void CFontManager::OnDeviceReset()
 {
 	// Removed old fonts
-	for (auto& [Name, Font] : Fonts)
-		Font->ReInit();
+//	for (auto& [Name, Font] : Fonts)
+//		Font->ReInit();
 
-	InitializeFonts();
+//	InitializeFonts();
 }

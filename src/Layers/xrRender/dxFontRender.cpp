@@ -145,7 +145,7 @@ void dxFontRender::RenderBase(CGameFont& owner)
 
 			for(int i = 0; i < length; i++) 
 			{
-				GlyphGeometry* glyphInfo = nullptr;
+				CGameFont::Glyph* glyphInfo = nullptr;
 
 				if (!IsUTF8Str)
 				{
@@ -157,7 +157,7 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					{
 						u32 cp = 0xE000 + (s[1] - 0x80 == 0 ? 0 : s[1] - 0x41) + (s[2] - 0x80);
 
-						glyphInfo = const_cast<GlyphGeometry*>(owner.GetGlyphInfo(cp));
+						glyphInfo = const_cast<CGameFont::Glyph*>(owner.GetGlyphInfo(cp));
 
 						i += 2;
 						if (shared_str texName = g_FontManager->GamepadButtonMappings[cp])
@@ -184,13 +184,13 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					}
 					else
 					{
-						glyphInfo = const_cast<GlyphGeometry*>(owner.GetGlyphInfo((u8)s[0]));
+						glyphInfo = const_cast<CGameFont::Glyph*>(owner.GetGlyphInfo((u8)s[0]));
 					}
 				}
 
 				if (glyphInfo == nullptr) 
 				{
-					glyphInfo = const_cast<GlyphGeometry*>(owner.GetGlyphInfo(UniStr[i]));
+					glyphInfo = const_cast<CGameFont::Glyph*>(owner.GetGlyphInfo(UniStr[i]));
 					if (UniStr[i] >= GAMEPAD_GLYPH_START && UniStr[i] <= GAMEPAD_GLYPH_END)
 					{
 						if (shared_str texName = g_FontManager->GamepadButtonMappings[UniStr[i]])
@@ -222,26 +222,24 @@ void dxFontRender::RenderBase(CGameFont& owner)
 				}
 
 				double l, t, r, b = 0.0;
-				glyphInfo->getQuadPlaneBounds(l, b, r, t);
+				glyphInfo->geometry.getQuadPlaneBounds(l, b, r, t);
 				//if(i != 0) {
 				//	X += glyphInfo->bearingX;
 				//}
 
 				float yOffset = 0.f;//(glyphInfo->getShapeBounds().t) / str.height;
 				float GlyphY = Y + yOffset;
-				float Y2 = Y + (str.height * (t-b));
+				float Y2 = Y + (str.height * glyphInfo->size.y);
 				Y2 -= 0.5f;
 				float GlyphY2 = Y2 + yOffset;
 
-				float X2 = X + ((r-l) * str.height * owner.GetWidthCoef());
+				float X2 = X + (glyphInfo->size.x * str.height * owner.GetWidthCoef());
 
-				glyphInfo->getQuadAtlasBounds(l, b, r, t);
+				float u1 = float(glyphInfo->rectUV.x1) / fWidth;
+				float u2 = float(glyphInfo->rectUV.x2) / fWidth;
 
-				float u1 = float(l) / fWidth;
-				float u2 = float(r) / fWidth;
-
-				float v1 = float(t) / fHeight;
-				float v2 = float(b) / fHeight;
+				float v1 = float(glyphInfo->rectUV.y2) / fHeight;
+				float v2 = float(glyphInfo->rectUV.y1) / fHeight;
 
 				if (str.gradientMode == CGameFont::gm_horz)
 				{ 
@@ -284,7 +282,7 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					};
 				}
 				++vertexes;
-				X = X2 + glyphInfo->getAdvance() + owner.GetLetterSpacing();
+				X = X2 + glyphInfo->geometry.getAdvance() + owner.GetLetterSpacing();
 			}
 
 			// Unlock and draw

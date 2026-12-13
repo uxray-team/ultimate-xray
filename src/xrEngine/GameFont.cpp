@@ -139,10 +139,10 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	auto fHeight = float(size * res_scale * ppi_scale);
 	fCurrentHeight = fHeight;
 
-	if (g_FontManager->FontGlyphs.contains(textureName))
+	if (g_FontManager->FontAtlases.contains(textureName))
 	{
-		currentGlyph = g_FontManager->FontGlyphs[textureName];
-		pFontRender->CreateFontAtlas(currentGlyph.bitmapSize.x, currentGlyph.bitmapSize.y, textureName, currentGlyph.bitmap.data());
+		currentAtlas = g_FontManager->FontAtlases[textureName];
+		pFontRender->CreateFontAtlas(currentAtlas.bitmapSize.x, currentAtlas.bitmapSize.y, textureName, currentAtlas.bitmap.data());
 		pFontRender->Initialize(shader, textureName);
 		return;
 	}
@@ -164,13 +164,13 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 		R_ASSERT3(FontFile != nullptr, "Can't find default font: %s", DefPath);
 	}
 
-	currentGlyph.OurFont = msdfgen::loadFontData(g_FontManager->ftHandle, (msdfgen::byte*)FontFile->pointer(), FontFile->length());
+	currentAtlas.handle = msdfgen::loadFontData(g_FontManager->ftHandle, (msdfgen::byte*)FontFile->pointer(), FontFile->length());
 
 	Charset currentCharset;
 	msdfgen::GlyphIndex glyphID;
 
 	u32 glyphsCount = 0;
-	msdfgen::getGlyphCount(glyphsCount, currentGlyph.OurFont);
+	msdfgen::getGlyphCount(glyphsCount, currentAtlas.handle);
 
 	for (u32 idx = 0; idx < GAMEPAD_GLYPH_START; idx++)
 	{
@@ -179,7 +179,8 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 		{
 			symbol = TranslateSymbolUsingCP1251((char)idx);
 		}
-		if (getGlyphIndex(glyphID, currentGlyph.OurFont, symbol))
+
+		if (getGlyphIndex(glyphID, currentAtlas.handle, symbol))
 		{
 			currentCharset.add(symbol);
 		}
@@ -188,50 +189,38 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// Storage for glyph geometry and their coordinates in the atlas;
 	// FontGeometry is a helper class that loads a set of glyphs from a single font.
 	// It can also be used to get additional font metrics, kerning information, etc.
-	currentGlyph.fontGeom = new FontGeometry(&currentGlyph.GlyphData);
-	currentGlyph.fontGeom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
+	std::vector<GlyphGeometry> glyphGeomList;
+	currentAtlas.fontGeom = new FontGeometry(&glyphGeomList);
+	currentAtlas.fontGeom->loadCharset(currentAtlas.handle, 1.0, currentCharset);
 	// Apply MSDF edge coloring. See edge-coloring.h for other coloring strategies.
 	const double maxCornerAngle = 3.0;
-	for (GlyphGeometry& glyph : currentGlyph.GlyphData)
+	for (GlyphGeometry& glyph : glyphGeomList)
+	{
 		glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, CPU::GetCLK());
-	// TightAtlasPacker class computes the layout of the atlas.
+	}
+
 	TightAtlasPacker packer;
 	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
 	packer.setMinimumScale(24.0);
 	packer.setPixelRange(2.0);
 	packer.setMiterLimit(2.0);
-	packer.pack(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
-	// Get final atlas dimensions
+	packer.pack(glyphGeomList.data(), glyphGeomList.size());
 	int width = 0, height = 0;
 	packer.getDimensions(width, height);
-	// The ImmediateAtlasGenerator class facilitates the generation of the atlas bitmap.
-	ImmediateAtlasGenerator<
-		float, // pixel type of buffer for individual glyphs depends on generator function
-		3, // number of atlas color channels
+
+	ImmediateAtlasGenerator<float, 3, // number of atlas color channels
 		msdfGenerator, // function to generate bitmaps for individual glyphs
 		BitmapAtlasStorage<byte, 3> // class that stores the atlas bitmap
 		// For example, a custom atlas storage class that stores it in VRAM can be used.
 	> generator(width, height);
-	// GeneratorAttributes can be modified to change the generator's default settings.
 	GeneratorAttributes attributes;
 	generator.setAttributes(attributes);
 	generator.setThreadCount(4);
-	// Generate atlas bitmap
-	generator.generate(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
-	// The atlas bitmap can now be retrieved via atlasStorage as a BitmapConstRef.
-	// The glyphs array (or fontGeometry) contains positioning data for typesetting text.
+	generator.generate(glyphGeomList.data(), glyphGeomList.size());
 	msdfgen::BitmapConstSection<byte, 3> bitmap = generator.atlasStorage();
 
-
-	string128 texFileName;
-	xr_strconcat(texFileName, textureName, ".bmp");
-
-	string_path atlasDest;
-	FS.update_path(atlasDest, "$logs$", texFileName);
-	msdfgen::saveBmp(bitmap, atlasDest);
-
-	currentGlyph.bitmap.resize(width * height);
-	currentGlyph.bitmapSize.set(width, height);
+	currentAtlas.bitmap.resize(width * height);
+	currentAtlas.bitmapSize.set(width, height);
 	for (u32 y = 0; y < height; y++)
 	{
 		for (u32 x = 0; x < width; x++)
@@ -248,15 +237,51 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 				FinalPixel |= (u32(Red) << 16);
 				FinalPixel |= (u32(Alpha) << 24);
 
-				currentGlyph.bitmap[(y * width) + (x + 1)] = FinalPixel;
+				currentAtlas.bitmap[(y * width) + (x + 1)] = FinalPixel;
 			}
 		}
 	}
-	pFontRender->CreateFontAtlas(currentGlyph.bitmapSize.x, currentGlyph.bitmapSize.y, textureName, currentGlyph.bitmap.data());
+
+	for (GlyphGeometry glyph : glyphGeomList)
+	{
+		u32 cp = glyph.getCodepoint();
+		bool isSpace = cp == ' ';
+		bool isTab = cp == '\t';
+
+		double l, b, r, t = 0.0;
+		if (!isSpace && !isTab)
+		{
+			glyph.getQuadAtlasBounds(l, b, r, t);
+		}
+		Frect rectUV{ (float)l, (float)b, (float)r, (float)t };
+
+		Fvector2 size;
+		if (!isSpace && !isTab)
+		{
+			glyph.getQuadPlaneBounds(l, b, r, t);
+			size.x = r - l;
+			size.y = t - b;
+		}
+		double spaceAdvance, tabAdvance = 0.0;
+		if (msdfgen::getFontWhitespaceWidth(spaceAdvance, tabAdvance, currentAtlas.handle, msdfgen::FONT_SCALING_EM_NORMALIZED))
+		{
+			if (isSpace)
+			{
+				size.x = spaceAdvance;
+			}
+			else if (isTab)
+			{
+				size.x = tabAdvance;
+			}
+		}
+
+		currentAtlas.glyphData[cp] = { glyph, rectUV, size };
+	}
+	pFontRender->CreateFontAtlas(currentAtlas.bitmapSize.x, currentAtlas.bitmapSize.y, textureName, currentAtlas.bitmap.data());
 
 	FS.r_close(FontFile);
 	pFontRender->Initialize(shader, textureName);
-	g_FontManager->FontGlyphs[textureName] = currentGlyph;
+	g_FontManager->FontAtlases[textureName] = currentAtlas;
 }
 
 void CGameFont::OutSet(float x, float y)
@@ -401,9 +426,15 @@ void CGameFont::SetHeight(float S)
 	}
 }
 
-const GlyphGeometry* CGameFont::GetGlyphInfo(int ch)
+const CGameFont::Glyph* CGameFont::GetGlyphInfo(int ch)
 {
-	return currentGlyph.fontGeom->getGlyph(ch);
+	auto symbolInfoIterator = currentAtlas.glyphData.find(ch);
+	if (symbolInfoIterator == currentAtlas.glyphData.end())
+	{
+		return nullptr;
+	}
+
+	return &symbolInfoIterator->second;
 }
 
 bool CGameFont::GetAtlasTexSize(u32& outW, u32& outH) const
@@ -421,7 +452,7 @@ float CGameFont::WidthOf(int ch)
 	if (ch == '\t' || ch == '\n')
 		return 0.f;
 
-	const GlyphGeometry* glyphInfo = GetGlyphInfo(ch);
+	const Glyph* glyphInfo = GetGlyphInfo(ch);
 	if (!glyphInfo)
 	{
 		glyphInfo = GetGlyphInfo(TranslateSymbolUsingCP1251(ch));
@@ -430,15 +461,15 @@ float CGameFont::WidthOf(int ch)
 	if (glyphInfo)
 	{
 		double l, t, r, b = 0.0;
-		glyphInfo->getQuadPlaneBounds(l, b, r, t);
-		return float(((r-l) * fCurrentHeight * GetWidthCoef()) + glyphInfo->getAdvance());
+		glyphInfo->geometry.getQuadPlaneBounds(l, b, r, t);
+		return float((glyphInfo->size.x * fCurrentHeight * GetWidthCoef()) + glyphInfo->geometry.getAdvance());
 	}
 
-	if (currentGlyph.OurFont)
+	if (currentAtlas.handle)
 	{
-		msdfgen::FontMetrics metrics;
-		getFontMetrics(metrics, currentGlyph.OurFont);
-		return metrics.emSize;
+		double tabWidth, spaceWidth = 0.0;
+		msdfgen::getFontWhitespaceWidth(tabWidth, spaceWidth, currentAtlas.handle, msdfgen::FONT_SCALING_EM_NORMALIZED);
+		return float((spaceWidth * fCurrentHeight * GetWidthCoef()) + glyphInfo->geometry.getAdvance());
 	}
 	return 0.f;
 }
