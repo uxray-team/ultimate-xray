@@ -172,7 +172,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	u32 glyphsCount = 0;
 	msdfgen::getGlyphCount(glyphsCount, currentGlyph.OurFont);
 
-	for (u32 idx = 0x20; idx < glyphsCount; idx++)
+	for (u32 idx = 0; idx < GAMEPAD_GLYPH_START; idx++)
 	{
 		u32 symbol = idx;
 		if (Data.OpenType)
