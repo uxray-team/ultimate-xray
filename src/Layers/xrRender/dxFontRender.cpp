@@ -108,7 +108,6 @@ void dxFontRender::RenderBase(CGameFont& owner)
 
 			float X = float(iFloor(str.x));
 			float Y = float(iFloor(str.y));
-			float Y2 = Y + str.height;
 
 			if(str.align)
 			{
@@ -132,7 +131,6 @@ void dxFontRender::RenderBase(CGameFont& owner)
 
 			X -= 0.5f;
 			Y -= 0.5f;
-			Y2 -= 0.5f;
 
 			const xr_special_char* UniStr = nullptr; 
 			bool IsUTF8Str = IsUTF8(str.string);
@@ -223,18 +221,20 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					}
 				}
 
+				double l, t, r, b = 0.0;
+				glyphInfo->getQuadPlaneBounds(l, b, r, t);
 				//if(i != 0) {
 				//	X += glyphInfo->bearingX;
 				//}
 
-				float GlyphY = Y/* + glyphInfo->yOffset*/;
-				float GlyphY2 = Y2 /* + glyphInfo->yOffset */;
+				float yOffset = 0.f;//(glyphInfo->getShapeBounds().t) / str.height;
+				float GlyphY = Y + yOffset;
+				float Y2 = Y + (str.height * (t-b));
+				Y2 -= 0.5f;
+				float GlyphY2 = Y2 + yOffset;
 
-				int width, height = 0;
-				glyphInfo->getBoxSize(width, height);
-				float X2 = X + (width * owner.GetWidthCoef());
+				float X2 = X + ((r-l) * str.height * owner.GetWidthCoef());
 
-				double l, t, r, b = 0.0;
 				glyphInfo->getQuadAtlasBounds(l, b, r, t);
 
 				float u1 = float(l) / fWidth;

@@ -188,18 +188,18 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	// Storage for glyph geometry and their coordinates in the atlas;
 	// FontGeometry is a helper class that loads a set of glyphs from a single font.
 	// It can also be used to get additional font metrics, kerning information, etc.
-	currentGlyph.geom = new FontGeometry(&currentGlyph.GlyphData);
-	currentGlyph.geom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
+	currentGlyph.fontGeom = new FontGeometry(&currentGlyph.GlyphData);
+	currentGlyph.fontGeom->loadCharset(currentGlyph.OurFont, 1.0, currentCharset);
 	// Apply MSDF edge coloring. See edge-coloring.h for other coloring strategies.
 	const double maxCornerAngle = 3.0;
 	for (GlyphGeometry& glyph : currentGlyph.GlyphData)
-		glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, 0);
+		glyph.edgeColoring(&msdfgen::edgeColoringInkTrap, maxCornerAngle, CPU::GetCLK());
 	// TightAtlasPacker class computes the layout of the atlas.
 	TightAtlasPacker packer;
 	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
 	packer.setMinimumScale(24.0);
 	packer.setPixelRange(2.0);
-	packer.setMiterLimit(1.0);
+	packer.setMiterLimit(2.0);
 	packer.pack(currentGlyph.GlyphData.data(), currentGlyph.GlyphData.size());
 	// Get final atlas dimensions
 	int width = 0, height = 0;
@@ -403,7 +403,7 @@ void CGameFont::SetHeight(float S)
 
 const GlyphGeometry* CGameFont::GetGlyphInfo(int ch)
 {
-	return currentGlyph.geom->getGlyph(ch);
+	return currentGlyph.fontGeom->getGlyph(ch);
 }
 
 bool CGameFont::GetAtlasTexSize(u32& outW, u32& outH) const
@@ -429,9 +429,9 @@ float CGameFont::WidthOf(int ch)
 
 	if (glyphInfo)
 	{
-		int w, h = 0;
-		glyphInfo->getBoxSize(w, h);
-		return float((w * GetWidthCoef()) + glyphInfo->getAdvance());
+		double l, t, r, b = 0.0;
+		glyphInfo->getQuadPlaneBounds(l, b, r, t);
+		return float(((r-l) * fCurrentHeight * GetWidthCoef()) + glyphInfo->getAdvance());
 	}
 
 	if (currentGlyph.OurFont)

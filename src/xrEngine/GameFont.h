@@ -189,7 +189,7 @@ public:
 	{
 		msdfgen::FontHandle* OurFont;
 		std::vector<GlyphGeometry> GlyphData;
-		FontGeometry* geom;
+		FontGeometry* fontGeom;
 		Ivector2 bitmapSize;
 		xr_vector<u32> bitmap;
 		//xr_map<int, Glyph> GlyphData;
