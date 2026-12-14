@@ -190,6 +190,7 @@ public:
 		GlyphGeometry geometry;
 		Frect rectUV;
 		Fvector2 size;
+		Fvector2 bearing;
 		//Frect rectSize;
 	};
 	struct FontAtlas

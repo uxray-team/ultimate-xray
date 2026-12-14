@@ -129,9 +129,6 @@ void dxFontRender::RenderBase(CGameFont& owner)
 				clr2 = str.gradientColor;
 			}
 
-			X -= 0.5f;
-			Y -= 0.5f;
-
 			const xr_special_char* UniStr = nullptr; 
 			bool IsUTF8Str = IsUTF8(str.string);
 			if (IsUTF8Str)
@@ -223,15 +220,17 @@ void dxFontRender::RenderBase(CGameFont& owner)
 
 				double l, t, r, b = 0.0;
 				glyphInfo->geometry.getQuadPlaneBounds(l, b, r, t);
-				//if(i != 0) {
-				//	X += glyphInfo->bearingX;
-				//}
+				if(i != 0) {
+					X += glyphInfo->bearing.x;
+				}
 
-				float yOffset = 0.f;//(glyphInfo->getShapeBounds().t) / str.height;
-				float GlyphY = Y + yOffset;
+				float offsetCoef = str.height * 0.75f;
+
+				float yOffset = glyphInfo->bearing.y * str.height;
+				float GlyphY = Y + offsetCoef + yOffset;
+
 				float Y2 = Y + (str.height * glyphInfo->size.y);
-				Y2 -= 0.5f;
-				float GlyphY2 = Y2 + yOffset;
+				float GlyphY2 = Y2 + offsetCoef + yOffset;
 
 				float X2 = X + (glyphInfo->size.x * str.height * owner.GetWidthCoef());
 

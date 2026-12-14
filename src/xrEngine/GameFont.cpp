@@ -255,12 +255,15 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 		}
 		Frect rectUV{ (float)l, (float)b, (float)r, (float)t };
 
-		Fvector2 size;
+		Fvector2 bearing{}, size{};
 		if (!isSpace && !isTab)
 		{
 			glyph.getQuadPlaneBounds(l, b, r, t);
 			size.x = r - l;
 			size.y = t - b;
+
+			bearing.x = l;
+			bearing.y = -t;
 		}
 		double spaceAdvance, tabAdvance = 0.0;
 		if (msdfgen::getFontWhitespaceWidth(spaceAdvance, tabAdvance, currentAtlas.handle, msdfgen::FONT_SCALING_EM_NORMALIZED))
@@ -275,7 +278,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 			}
 		}
 
-		currentAtlas.glyphData[cp] = { glyph, rectUV, size };
+		currentAtlas.glyphData[cp] = { glyph, rectUV, size, bearing };
 	}
 	pFontRender->CreateFontAtlas(currentAtlas.bitmapSize.x, currentAtlas.bitmapSize.y, textureName, currentAtlas.bitmap.data());
 
