@@ -203,6 +203,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
 	packer.setMinimumScale(32.0);
 	packer.setPixelRange(2.0);
+	packer.setSpacing(4);
 	packer.setMiterLimit(2.0);
 	packer.pack(glyphGeomList.data(), glyphGeomList.size());
 	int width = 0, height = 0;
