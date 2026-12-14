@@ -472,7 +472,7 @@ float CGameFont::WidthOf(int ch)
 	{
 		double tabWidth, spaceWidth = 0.0;
 		msdfgen::getFontWhitespaceWidth(tabWidth, spaceWidth, currentAtlas.handle, msdfgen::FONT_SCALING_EM_NORMALIZED);
-		return float((spaceWidth * fCurrentHeight * GetWidthCoef()) + glyphInfo->geometry.getAdvance());
+		return float((spaceWidth * fCurrentHeight * GetWidthCoef()));
 	}
 	return 0.f;
 }
