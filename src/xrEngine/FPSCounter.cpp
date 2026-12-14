@@ -21,11 +21,11 @@ xr_token fps_text_pos_tokens[5] = {
 };
 
 xr_token fps_font_tokens[] = {
-	{"stat_font", 0},
-	{"ui_font_console", 1},
-	{"hud_font_medium", 2},
-	{"ui_font_letterica16_russian", 3},
-	{"ui_font_letterica18_russian", 4},
+	{"small", 0},
+	{"di", 1},
+	{"medium", 2},
+	{"letterica16", 3},
+	{"letterica18", 4},
 	{0, 0}
 };
 

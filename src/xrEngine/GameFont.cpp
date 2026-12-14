@@ -201,7 +201,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 
 	TightAtlasPacker packer;
 	packer.setDimensionsConstraint(DimensionsConstraint::POWER_OF_TWO_RECTANGLE);
-	packer.setMinimumScale(24.0);
+	packer.setMinimumScale(32.0);
 	packer.setPixelRange(2.0);
 	packer.setMiterLimit(2.0);
 	packer.pack(glyphGeomList.data(), glyphGeomList.size());
@@ -262,7 +262,7 @@ void CGameFont::Prepare(const char* name, const char* shader, u32 size)
 			size.x = r - l;
 			size.y = t - b;
 
-			bearing.x = l;
+			bearing.x = -r;
 			bearing.y = -t;
 		}
 		double spaceAdvance, tabAdvance = 0.0;
@@ -463,16 +463,12 @@ float CGameFont::WidthOf(int ch)
 
 	if (glyphInfo)
 	{
-		double l, t, r, b = 0.0;
-		glyphInfo->geometry.getQuadPlaneBounds(l, b, r, t);
-		return float((glyphInfo->size.x * fCurrentHeight * GetWidthCoef()) + glyphInfo->geometry.getAdvance());
+		return float(glyphInfo->bearing.x + (glyphInfo->size.x * fCurrentHeight * GetWidthCoef()) + glyphInfo->geometry.getAdvance());
 	}
 
 	if (currentAtlas.handle)
 	{
-		double tabWidth, spaceWidth = 0.0;
-		msdfgen::getFontWhitespaceWidth(tabWidth, spaceWidth, currentAtlas.handle, msdfgen::FONT_SCALING_EM_NORMALIZED);
-		return float((spaceWidth * fCurrentHeight * GetWidthCoef()));
+		return float((GetGlyphInfo(' ')->size.x * fCurrentHeight * GetWidthCoef()));
 	}
 	return 0.f;
 }

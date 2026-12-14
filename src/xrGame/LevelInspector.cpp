@@ -37,6 +37,7 @@
 #include "player_hud.h"
 #include "ImUtils/ImUtils.h"
 #include "script_game_object.h"
+#include "../xrUI/UIFontDefines.h"
 
 Fvector aabb_selection_vertices[32]
 {
@@ -506,7 +507,7 @@ LevelInspector::LevelInspector(bool hm) : hud_mode(hm)
 {
 	shader->create("portal");
 
-	dbg_font = g_FontManager->Fonts[shared_str("ui_font_letterica18_russian")];
+	dbg_font = g_FontManager->GetFont(LETTERICA18_FONT_NAME);
 
 	tris.reserve(256);
 	lines.reserve(256);

@@ -218,8 +218,6 @@ void dxFontRender::RenderBase(CGameFont& owner)
 					}
 				}
 
-				double l, t, r, b = 0.0;
-				glyphInfo->geometry.getQuadPlaneBounds(l, b, r, t);
 				if(i != 0) {
 					X += glyphInfo->bearing.x;
 				}

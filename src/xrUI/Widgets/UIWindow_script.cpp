@@ -13,6 +13,7 @@
 #include "UIHint.h"
 #include "UIStackPanel.h"
 #include "UIGamepadLegend.h"
+#include "../../xrUI/UIFontDefines.h"
 
 CFontManager& mngr()
 {
@@ -52,13 +53,13 @@ CGameFont* ui_font_letterica18_russian()
         return UI().Font().GetFont(FontName);     \
     }
 
-DECLARE_UI_FONT(ui_font_arial_14, "ui_font_arial_14")
-DECLARE_UI_FONT(ui_font_arial_21, "ui_font_arial_21")
-DECLARE_UI_FONT(ui_font_graffiti19_russian, "ui_font_graffiti19_russian")
-DECLARE_UI_FONT(ui_font_graffiti22_russian, "ui_font_graffiti22_russian")
-DECLARE_UI_FONT(ui_font_graffiti32_russian, "ui_font_graffiti32_russian")
-DECLARE_UI_FONT(ui_font_graffiti50_russian, "ui_font_graffiti50_russian")
-DECLARE_UI_FONT(ui_font_letter_25, "ui_font_letter_25")
+DECLARE_UI_FONT(ui_font_arial_14, ARIAL14_FONT_NAME)
+DECLARE_UI_FONT(ui_font_arial_21, ARIAL21_FONT_NAME)
+DECLARE_UI_FONT(ui_font_graffiti19_russian, GRAFFITI19_FONT_NAME)
+DECLARE_UI_FONT(ui_font_graffiti22_russian, GRAFFITI22_FONT_NAME)
+DECLARE_UI_FONT(ui_font_graffiti32_russian, GRAFFITI32_FONT_NAME)
+DECLARE_UI_FONT(ui_font_graffiti50_russian, GRAFFITI50_FONT_NAME)
+DECLARE_UI_FONT(ui_font_letter_25, LETTERICA25_FONT_NAME)
 
 int SetARGB(u32 rgba, u32 a)
 {

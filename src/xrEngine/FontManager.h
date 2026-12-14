@@ -30,11 +30,11 @@ public:
 	CGameFont* CloneFont(const shared_str& name);
 protected:
 
-	shared_str FontConsoleName = "ui_font_console";
-	shared_str FontMediumName = "hud_font_medium";
-	shared_str FontSystem16Name = "ui_font_letterica16_russian";
-	shared_str FontSystemName = "ui_font_letterica18_russian";
-	shared_str FontStatName = "stat_font";
+	shared_str FontConsoleName = "di";
+	shared_str FontMediumName = "medium";
+	shared_str FontSystem16Name = "letterica16";
+	shared_str FontSystemName = "letterica18";
+	shared_str FontStatName = "small";
 };
 
 extern ENGINE_API CFontManager* g_FontManager;

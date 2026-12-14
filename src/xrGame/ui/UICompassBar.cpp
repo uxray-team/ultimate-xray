@@ -21,6 +21,7 @@
 #include "../../xrUI/Widgets/UIStatic.h"
 #include "../../xrUI/UITextureMaster.h"
 #include "../../xrUI/ui_defs.h"
+#include "../../xrUI/UIFontDefines.h"
 #include <algorithm>
 #include <cmath>
 
@@ -1380,7 +1381,7 @@ void CUICompassBar::CreateDefaultActiveTargetWidgets(CUIXml& uiXml)
             _activeTargetLayout.distanceText.width = MakeLayoutScalar(80.0f, true);
             _activeTargetLayout.distanceText.height = MakeLayoutScalar(14.0f, true);
         }
-        const char* fontName = uiXml.ReadAttrib("compass_bar:active_target:distance_text", 0, "font", "ui_font_letterica18");
+        const char* fontName = uiXml.ReadAttrib("compass_bar:active_target:distance_text", 0, "font", LETTERICA18_FONT_NAME);
         CGameFont* font = UI().Font().GetFont(fontName);
         if (font)
         {

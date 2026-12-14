@@ -35,7 +35,7 @@ constexpr u32 tips_word_color = color_rgba(5, 100, 56, 200);
 constexpr u32 tips_scroll_back_color = color_rgba(15, 15, 15, 230);
 constexpr u32 tips_scroll_pos_color = color_rgba(70, 70, 70, 240);
 
-constexpr const char* m_fontConsoleName = "ui_font_console";
+constexpr const char* m_fontConsoleName = "di";
 constexpr const char* m_fontConsole2Name = "ui_font_console_2";
 
 

@@ -1568,7 +1568,7 @@ void CBulletManager::OnFrame()
 
 	if (EnableWindEffectOnABullet)
 	{
-		static CGameFont* F = g_FontManager->CloneFont("stat_font");
+		static CGameFont* F = g_FontManager->CloneFont("small");
 
 		static float velocity = 0.f;
 		static float direction = 0.f;
