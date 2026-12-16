@@ -264,7 +264,7 @@ void ui_core::RenderUIDebugger()
 			Flags |= ImGuiTreeNodeFlags_Selected;
 		}
 
-		bool IsOpen = ImGui::TreeNodeEx(Window, Flags, "%s (%p)", GetWndName(Window).c_str(), Window);
+		bool IsOpen = ImGui::TreeNodeEx(Window, Flags, "%s (%s)", Window->ImGuiGetWindowName(), Window->IsShown() ? "Shown" : "Hidden");
 
 		if (ImGui::IsItemClicked())
 		{
@@ -308,20 +308,7 @@ void ui_core::RenderUIDebugger()
 	{
 		if (Selected != nullptr && LastFrameWidgets.contains(Selected))
 		{
-			ImGui::Text("Selected: %s", GetWndName(Selected).c_str());
-
-			Fvector2 Position = Selected->GetWndPos();
-			Fvector2 Size = Selected->GetWndSize();
-
-			if (ImGui::DragFloat2("Position", reinterpret_cast<float*>(&Position), 1.0f))
-			{
-				Selected->SetWndPos(Position);
-			}
-
-			if (ImGui::DragFloat2("Size", reinterpret_cast<float*>(&Size), 1.0f))
-			{
-				Selected->SetWndSize(Size);
-			}
+			Selected->ImGuiFillParamsList();
 		}
 		else
 		{
