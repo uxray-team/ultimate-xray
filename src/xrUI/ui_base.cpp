@@ -289,10 +289,7 @@ void ui_core::RenderUIDebugger()
 		return;
 	}
 
-	if (ImGui::Button("Rebuild Tree"))
-	{
-		BuildTree();
-	}
+	BuildTree();
 	ImGui::SameLine();
 
 	if (ImGui::Button("Reload UI"))
