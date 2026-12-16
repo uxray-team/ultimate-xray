@@ -304,28 +304,30 @@ void ui_core::RenderUIDebugger()
 		DrawNode(Root);
 	}
 
-	ImGui::Separator();
-
-	if (Selected != nullptr && LastFrameWidgets.contains(Selected))
+	if (ImGui::Begin("Window Parameters"))
 	{
-		ImGui::Text("Selected: %s", GetWndName(Selected).c_str());
-
-		Fvector2 Position = Selected->GetWndPos();
-		Fvector2 Size = Selected->GetWndSize();
-
-		if (ImGui::DragFloat2("Position", reinterpret_cast<float*>(&Position), 1.0f))
+		if (Selected != nullptr && LastFrameWidgets.contains(Selected))
 		{
-			Selected->SetWndPos(Position);
-		}
+			ImGui::Text("Selected: %s", GetWndName(Selected).c_str());
 
-		if (ImGui::DragFloat2("Size", reinterpret_cast<float*>(&Size), 1.0f))
-		{
-			Selected->SetWndSize(Size);
+			Fvector2 Position = Selected->GetWndPos();
+			Fvector2 Size = Selected->GetWndSize();
+
+			if (ImGui::DragFloat2("Position", reinterpret_cast<float*>(&Position), 1.0f))
+			{
+				Selected->SetWndPos(Position);
+			}
+
+			if (ImGui::DragFloat2("Size", reinterpret_cast<float*>(&Size), 1.0f))
+			{
+				Selected->SetWndSize(Size);
+			}
 		}
-	}
-	else
-	{
-		ImGui::Text("No UI window selected.");
+		else
+		{
+			ImGui::Text("No UI window selected.");
+		}
+		ImGui::End();
 	}
 
 	ImGui::End();
