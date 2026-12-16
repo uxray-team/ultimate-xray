@@ -143,6 +143,9 @@ protected:
 	CUIRadialMenuWeapon* m_RadialMenuWeapon;
 
 	bool				m_bShowGameIndicators;
+
+	const char* m_onInputTypeChange = {};
+	bool m_isInputTypeChange = false;
 public:
 	CUIMainIngameWnd*	UIMainIngameWnd;
 	CUIMessagesWindow*	m_pMessagesWnd;
