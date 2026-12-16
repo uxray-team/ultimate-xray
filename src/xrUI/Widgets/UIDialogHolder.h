@@ -25,6 +25,7 @@ public:
 class UI_API CDialogHolder :
 	public pureFrame
 {
+protected:
 	//dialogs
 	xr_vector<recvItem>										m_input_receivers;
 	xr_vector<dlgItem>										m_dialogsToRender;
@@ -33,7 +34,6 @@ class UI_API CDialogHolder :
 
 	void					StartMenu						(CUIDialogWnd* pDialog, bool bDoHideIndicators);
 	void					StopMenu						(CUIDialogWnd* pDialog);
-protected:
 	void					DoRenderDialogs					();
 	void					CleanInternals					();
 public:

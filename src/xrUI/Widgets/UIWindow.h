@@ -151,6 +151,7 @@ public:
 																					return  m_pFont;
 																				else
 																					return  m_pParentWnd->GetFont();}
+	virtual	void			OnInputTypeChange	();
 
 	using WINDOW_LIST = xr_vector<CUIWindow*>;
 	using WINDOW_LIST_it = WINDOW_LIST::iterator;
