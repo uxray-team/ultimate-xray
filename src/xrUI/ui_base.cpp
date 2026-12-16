@@ -344,7 +344,8 @@ void ui_core::RenderUIDebugger()
 
 		ImDrawList* Draw = ImGui::GetForegroundDrawList();
 
-		bool a = 
+		bool isCursorOverWindow = ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow);
+		bool a = isCursorOverWindow ? false :
 			UIDebuggerMouseMove(Selected, 
 			(ImGui::GetIO().MousePos.x >= (AbsPos.x) && ImGui::GetIO().MousePos.x <= (AbsPos.x + Size.x) &&
 			ImGui::GetIO().MousePos.y >= (AbsPos.y) && ImGui::GetIO().MousePos.y <= (AbsPos.y + Size.y)));
