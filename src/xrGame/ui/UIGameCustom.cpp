@@ -28,6 +28,7 @@
 #include "ui/UISleepWnd.h"
 #include "ActorHelmet.h"
 #include "UIUpgradeWnd.h"
+#include "../xrEngine/xr_input.h"
 
 EGameIDs ParseStringToGameType(const char* str);
 
@@ -66,6 +67,7 @@ CUIGameCustom::CUIGameCustom()
 	ShowCrosshair			(true);
 
 	g_pGameCustom = this;
+	LoadCallbackGlobals(m_isInputTypeChange, m_onInputTypeChange, "OnInputTypeChange");
 }
 
 bool g_b_ClearGameCaptions = false;
@@ -666,6 +668,20 @@ void CUIGameCustom::ReloadGamepadLegends()
 		{
 			m_RadialMenuWeapon->m_pGamepadLegend->ReloadLegend();
 		}
+	}
+	xr_vector<dlgItem>::iterator it = m_dialogsToRender.begin();
+	for (; it != m_dialogsToRender.end(); ++it) 
+	{
+		if ((*it).enabled && (*it).wnd != nullptr && (*it).wnd->IsShown())
+			(*it).wnd->OnInputTypeChange();
+	}
+
+	if (m_isInputTypeChange)
+	{
+		luabind::functor<void> funct;
+		R_ASSERT2(ai().script_engine().functor(m_onInputTypeChange, funct), "failed to get OnInputTypeChange functor");
+
+		funct(pInput->GetControllerMode());
 	}
 }
 

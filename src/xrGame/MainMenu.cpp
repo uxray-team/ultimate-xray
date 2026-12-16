@@ -915,4 +915,10 @@ demo_info const * CMainMenu::GetDemoInfo(const char* file_name)
 void CMainMenu::ReloadLegend()
 {
 	m_startDialog->Dispatch(1, 1);
+	xr_vector<dlgItem>::iterator it = m_dialogsToRender.begin();
+	for (; it != m_dialogsToRender.end(); ++it)
+	{
+		if ((*it).enabled && (*it).wnd != nullptr && (*it).wnd->IsShown())
+			(*it).wnd->OnInputTypeChange();
+	}
 };

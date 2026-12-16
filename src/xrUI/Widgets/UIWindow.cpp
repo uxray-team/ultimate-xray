@@ -863,6 +863,16 @@ void CUIWindow::ResetAll()
 	}
 }
 
+void CUIWindow::OnInputTypeChange()
+{
+	xrCriticalSectionGuard guard(csUi);
+
+	for(WINDOW_LIST_it it = m_ChildWndList.begin(); m_ChildWndList.end()!=it; ++it)
+	{
+		(*it)->OnInputTypeChange();
+	}
+}
+
 CUIWindow* CUIWindow::GetMessageTarget()
 {
 	return m_pMessageTarget?m_pMessageTarget:GetParent();

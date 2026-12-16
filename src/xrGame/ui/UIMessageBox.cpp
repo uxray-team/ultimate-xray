@@ -504,3 +504,43 @@ void CUIMessageBox::CallOSKForBottomEditBox()
 		}
 	}
 }
+
+void CUIMessageBox::OnInputTypeChange()
+{
+	inherited::OnInputTypeChange();
+
+	if (m_UIButtonYesOk)
+	{
+		m_UIButtonYesOk->ReloadText();
+	}
+
+	if (m_UIButtonNo)
+	{
+		m_UIButtonNo->ReloadText();
+	}
+
+	if (m_UIButtonCancel)
+	{
+		m_UIButtonCancel->ReloadText();
+	}
+
+	if (m_UIButtonYesOk)
+	{
+		m_UIButtonYesOk->ReloadText();
+	}
+
+	if (m_UIStaticPass)
+	{
+		m_UIStaticPass->ReloadText();
+	}
+
+	if (m_UIStaticUserPass)
+	{
+		m_UIStaticUserPass->ReloadText();
+	}
+
+	if (m_UIStaticHost)
+	{
+		m_UIStaticHost->ReloadText();
+	}
+}

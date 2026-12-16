@@ -51,6 +51,8 @@ public:
 	virtual CUIWindow* ui_cast_window() { return this; }
 	virtual CUIStatic* ui_cast_static() { return this; }
 
+	virtual	void OnInputTypeChange();
+
 	void CallOSKForTopEditBox();
 	void CallOSKForBottomEditBox();
 
