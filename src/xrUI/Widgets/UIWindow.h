@@ -153,6 +153,10 @@ public:
 																					return  m_pParentWnd->GetFont();}
 	virtual	void			OnInputTypeChange	();
 
+	// used by UI editor to get avaliable params for each window class
+	const char*				ImGuiGetWindowName	();
+	virtual void			ImGuiFillParamsList	();
+
 	using WINDOW_LIST = xr_vector<CUIWindow*>;
 	using WINDOW_LIST_it = WINDOW_LIST::iterator;
 

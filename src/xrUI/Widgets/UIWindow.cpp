@@ -160,10 +160,7 @@ void CUIWindow::Draw()
 	xrCriticalSectionGuard guard(csUi);
 
 #ifdef DEBUG_DRAW
-	if (IsShown())
-	{
-		UI().LastFrameWidgets.emplace(this);
-	}
+	UI().LastFrameWidgets.emplace(this);
 #endif
 
 	for (CUIWindow* W : m_ChildWndList)
@@ -936,6 +933,50 @@ void CUIWindow::ShowChildren(bool show)
 
 	for(WINDOW_LIST_it it = m_ChildWndList.begin(); m_ChildWndList.end()!=it; ++it)		
 			(*it)->Show(show);
+}
+
+const char* CUIWindow::ImGuiGetWindowName()
+{
+	if (WindowName().size() > 0)
+	{
+		return WindowName().c_str();
+	}
+
+	return WindowNodeName().c_str();
+}
+
+void CUIWindow::ImGuiFillParamsList()
+{
+	ImGui::Text("Selected: %s", ImGuiGetWindowName());
+
+	if (ImGui::CollapsingHeader("CUIWindow"))
+	{
+		Fvector2 position = GetWndPos();
+		Fvector2 size = GetWndSize();
+
+		if (ImGui::DragFloat2("Position", reinterpret_cast<float*>(&position), 1.0f))
+		{
+			SetWndPos(position);
+		}
+
+		if (ImGui::DragFloat2("Size", reinterpret_cast<float*>(&size), 1.0f))
+		{
+			SetWndSize(size);
+		}
+
+		ImGui::Checkbox("Enable", &m_bIsEnabled);
+		ImGui::Checkbox("Visible", &m_bShowMe);
+
+		string256 name{};
+		if (WindowName().size())
+		{
+			xr_strcpy(name, WindowName().c_str());
+		}
+		if (ImGui::InputText("Window Name", name, sizeof(name)))
+		{
+			SetWindowName(name);
+		}
+	}
 }
 
 static bool is_in( Frect const& a, Frect const& b ) //b in a
