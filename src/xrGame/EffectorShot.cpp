@@ -279,13 +279,14 @@ void CWeaponShotEffector::Update()
 		}
 		else
 		{
-			if (m_actived && current_recoil.ReturnMode)
+			bool isReturn = current_recoil.LegacyRecoil ? IsSingleShot() : current_recoil.ReturnMode;
+			if (m_actived && isReturn)
 			{
 				if (m_shot_end)
 					Relax(FIXED_STEP);
 			}
 
-			if (!current_recoil.ReturnMode && m_shot_end)
+			if (!isReturn && m_shot_end)
 			{
 				m_actived = false;
 			}
