@@ -112,7 +112,7 @@ target_link_libraries(xrEngineCore PUBLIC luabind)
 target_link_libraries(xrEngineCore PUBLIC xrNetServer)
 target_link_libraries(xrEngineCore PUBLIC imgui)
 target_link_libraries(xrEngineCore PUBLIC xrRHI)
-target_link_libraries(xrEngineCore PUBLIC FreeType::FreeType)
+target_link_libraries(xrEngineCore PUBLIC freetype)
 target_link_libraries(xrEngineCore PUBLIC Ogg::ogg)
 target_link_libraries(xrEngineCore PUBLIC Theora::theora)
 
