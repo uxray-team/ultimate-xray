@@ -17,9 +17,6 @@ if(LLD_PROGRAM)
     link_directories(/usr/lib64 /usr/local/lib64)
 endif(LLD_PROGRAM)
 
-# Setup packages patches
-include("cmake/linux/packages.cmake")
-
 # Setup build patches
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<CONFIG>)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<CONFIG>)
