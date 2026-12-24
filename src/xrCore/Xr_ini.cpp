@@ -50,9 +50,9 @@ XRCORE_API bool _parse(LPSTR dest, const char* src)
 				}
 				continue;
 			}
- else if (*src == '"')
- {
-	 bInsideSTR = !bInsideSTR;
+			else if (*src == '"')
+			{
+				bInsideSTR = !bInsideSTR;
 			}
 			*dest++ = *src++;
 		}
@@ -1396,6 +1396,14 @@ void CInifile::LTXLoad(IReader* F, const char* path, xr_string_map<xr_string, Se
 							value_raw += "\r\n";
 							string4096 str_add_raw;
 							F->r_string(str_add_raw, 4096);
+							R_ASSERT2(
+								value_raw.size() + xr_strlen(str_add_raw) < sizeof(value_raw),
+								make_string<const char*>(
+									"Incorrect inifile format: section[%s], variable[%s]. Odd number of quotes (\") found, but should be even.",
+									Current->Name.c_str(),
+									name
+								)
+							);
 							value_raw += str_add_raw;
 
 							bInsideSTR = _parse(LTXHelpStr2, value_raw.data());
