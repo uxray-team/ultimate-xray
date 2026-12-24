@@ -28,6 +28,7 @@ target_compile_options(ShaderEditor PRIVATE /W0)
 target_compile_definitions(ShaderEditor PRIVATE "$<$<CONFIG:Debug>:DEBUG>")
 
 # Linker list
+target_link_libraries(ShaderEditor PUBLIC vorbisfile)
 target_link_libraries(ShaderEditor PUBLIC xrCore)
 target_link_libraries(ShaderEditor PUBLIC xrEUI)
 target_link_libraries(ShaderEditor PUBLIC xrEProps)
