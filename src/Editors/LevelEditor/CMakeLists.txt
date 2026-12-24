@@ -51,6 +51,9 @@ target_compile_options(LevelEditor PRIVATE /W0)
 target_compile_definitions(LevelEditor PRIVATE "$<$<CONFIG:Debug>:DEBUG>")
 
 # Linker list
+target_link_libraries(LevelEditor PRIVATE Ogg::ogg)
+target_link_libraries(LevelEditor PRIVATE Vorbis::vorbis)
+target_link_libraries(LevelEditor PRIVATE Vorbis::vorbisfile)
 target_link_libraries(LevelEditor PUBLIC xrCore)
 target_link_libraries(LevelEditor PUBLIC xrEUI)
 target_link_libraries(LevelEditor PUBLIC xrEProps)
@@ -64,12 +67,3 @@ add_dependencies(LevelEditor xrSE_Factory)
 
 # Move precompiled header
 target_validate_pch(LevelEditor ${CMAKE_CURRENT_SOURCE_DIR})
-
-## LibOGG
-target_link_libraries(LevelEditor PRIVATE ${SND_OGG}native/lib/${CMAKE_VS_PLATFORM_NAME}/Release/libogg.lib)
-target_include_directories(LevelEditor PRIVATE "${SND_OGG}/native/include/")
-
-## Vorbis
-target_link_libraries(LevelEditor PRIVATE ${SND_VOB}/native/lib/${CMAKE_VS_PLATFORM_NAME}/Release/libvorbisfile.lib)
-target_link_libraries(LevelEditor PRIVATE ${SND_VOB}/native/lib/${CMAKE_VS_PLATFORM_NAME}/Release/libvorbis.lib)
-target_include_directories(LevelEditor PRIVATE "${SND_VOB}/native/include/")
