@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.26)
-project(IXRay)
+project(UltimateXRay)
 
 # CMake options
 option(IXRAY_UTILS "Apply utils to solution" OFF)
