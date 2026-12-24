@@ -14,9 +14,6 @@ list(APPEND NETSERV_SRC_FILES ${NETSERV_SOURCE_ALL_FILES})
 if (NOT IXRAY_MP)
 	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SteamNetClient.cpp$")
 	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SteamNetServer.cpp$")
-	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SQLConnect.*")
-elseif (NOT IXRAY_MP_SQL)
-	list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "SQLConnect.*")
 endif()
 if (WIN32)
     list(FILTER NETSERV_SRC_FILES EXCLUDE REGEX "PosixSocksHelper.cpp")
@@ -34,9 +31,6 @@ target_compile_definitions(xrNetServer PRIVATE XR_NETSERVER_EXPORTS)
 target_compile_definitions(xrNetServer PRIVATE _USRDLL)
 
 if (IXRAY_MP)
-    if (IXRAY_MP_SQL)
-	    target_compile_definitions(xrNetServer PUBLIC IXR_MP_SQL)
-    endif()
 	target_compile_definitions(xrNetServer PUBLIC XR_MP_BUILD)
 endif()
 
@@ -54,16 +48,4 @@ target_validate_pch(xrNetServer ${CMAKE_CURRENT_SOURCE_DIR})
 # Steam Sockets
 if(IXRAY_MP)
     target_link_libraries(xrNetServer PUBLIC Steam::Sockets)
-endif()
-
-# MySQL Connector
-if (IXRAY_MP AND IXRAY_MP_SQL)
-    target_include_directories(xrNetServer PUBLIC "${MYSQLCONNECTOR}include/")
-    target_link_libraries(xrNetServer PUBLIC "${MYSQLCONNECTOR}lib/mysqlcppconn.lib")
-    add_custom_command(TARGET ${PROJECT_NAME} 
-        POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MYSQLCONNECTOR}bin/mysqlcppconn-9-vs14.dll ${IXRAY_OUTPUT}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MYSQLCONNECTOR}bin/libcrypto-1_1-x64.dll ${IXRAY_OUTPUT}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MYSQLCONNECTOR}bin/libssl-1_1-x64.dll ${IXRAY_OUTPUT}
-    )
 endif()
