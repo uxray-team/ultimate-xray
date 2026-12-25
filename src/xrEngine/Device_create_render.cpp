@@ -329,11 +329,6 @@ void CRenderDevice::ResizeWindow(u32 width, u32 height)
 	ResizeBuffers(width, height);
 }
 
-RENDERDOC_API_1_6_0* CRenderDevice::GetRenderDocAPI()
-{
-	return pRDocAPI;
-}
-
 void CRenderDevice::BeginRender()
 {
 	PROF_EVENT("CRenderDevice::BeginRender");
