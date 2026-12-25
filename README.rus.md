@@ -1,7 +1,7 @@
 <div align="center">
   <h1>Ultimate X-Ray</h1>
 
-  <h4>Форк движка <i>IX-Ray 1.6</i> с большим упором на геймплей и стабильность</h4>
+  <h4>Форк <i>IX-Ray Engine</i> с большим упором на геймплей и стабильность</h4>
 
   <p>
     <a href="README.md">
