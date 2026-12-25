@@ -63,6 +63,10 @@ enum class EEngineExternalGame
 	EnableSaveOnNewGame,
 	EnableSuicideByController,
 	Enable3DIcons,
+
+	EnablePsyHealthDeath,
+	EnableLegacyArtefactFormula,
+
 	None
 };
 

@@ -326,7 +326,8 @@ void CActorCondition::UpdateCondition()
 				RemoveEffector(m_object, effPsyHealth);
 			}
 		}
-		if (EngineExternal().ShadowOfChernobylMode() && fis_zero(GetPsyHealth()))
+		static bool enablePsyHealthDeath = EngineExternal()[EEngineExternalGame::EnablePsyHealthDeath];
+		if (enablePsyHealthDeath && fis_zero(GetPsyHealth()))
 		{
 			SetHealth(0.0f);
 		}

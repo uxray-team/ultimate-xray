@@ -931,6 +931,7 @@ void	CActor::Hit(SHit* pHDS)
 			HitMark			(HDS.damage(), HDS.dir, HDS.who, HDS.bone(), HDS.p_in_bone_space, HDS.impulse, HDS.hit_type);
 	}
 
+	static bool enableLegacyArtefactFormula = EngineExternal()[EEngineExternalGame::EnableLegacyArtefactFormula];
 	if (IsGameTypeSingle())
 	{
 		if (GodMode())
@@ -941,7 +942,7 @@ void	CActor::Hit(SHit* pHDS)
 		}
 		else
 		{
-			float hit_power = EngineExternal().ShadowOfChernobylMode() ? HitArtefactsOnBeltLegacy(HDS.damage(), HDS.hit_type) : HitArtefactsOnBelt(HDS.damage(), HDS.hit_type);
+			float hit_power = enableLegacyArtefactFormula ? HitArtefactsOnBeltLegacy(HDS.damage(), HDS.hit_type) : HitArtefactsOnBelt(HDS.damage(), HDS.hit_type);
 			HDS.power = hit_power;
 			HDS.add_wound = true;
 
@@ -1022,7 +1023,7 @@ void	CActor::Hit(SHit* pHDS)
 		if (m_bWasBackStabbed) 
 			hit_power				= (HDS.damage() == 0) ? 0 : 100000.0f;
 		else 
-			hit_power				= EngineExternal().ShadowOfChernobylMode() ? HitArtefactsOnBeltLegacy(HDS.damage(), HDS.hit_type) : HitArtefactsOnBelt(HDS.damage(), HDS.hit_type);
+			hit_power				= enableLegacyArtefactFormula ? HitArtefactsOnBeltLegacy(HDS.damage(), HDS.hit_type) : HitArtefactsOnBelt(HDS.damage(), HDS.hit_type);
 
 		HDS.power					= hit_power;
 		HDS.add_wound				= true;
@@ -3444,6 +3445,21 @@ float CActor::GetProtection_ArtefactsOnBelt(ALife::EHitType hit_type)
 		if (CArtefact* artefact = item->cast_artefact())
 		{
 			sum += (artefact->m_ArtefactHitImmunities.AffectHit(1.0f, hit_type) * artefact->GetCondition());
+		}
+	}
+
+	return sum;
+}
+
+float CActor::GetProtection_ArtefactsOnBeltLegacy(ALife::EHitType hit_type)
+{
+	float sum = 0.0f;
+
+	for (const PIItem item : inventory().m_belt)
+	{
+		if (CArtefact* artefact = item->cast_artefact())
+		{
+			sum += 1.0f - (artefact->m_ArtefactHitImmunities.AffectHit(1.0f, hit_type) * artefact->GetCondition());
 		}
 	}
 
