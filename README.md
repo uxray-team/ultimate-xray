@@ -54,10 +54,6 @@
   </p>
 </div>
 
-## Overview
-
-__Ultimate X-Ray__ is fork of __IX-Ray 1.6__ engine that aims to be more focused on player experience and providing stable tools for everyone
-
 ## Quick start
 
 Latest release of the engine can be downloaded on the [releases page](https://github.com/uxray-team/ultimate-xray/releases)
