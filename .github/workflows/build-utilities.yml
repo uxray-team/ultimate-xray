@@ -108,130 +108,130 @@ jobs:
           path: |
             build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/packages/
 
-  build-targets:
-    name: 'Build targets'
+#  build-targets:
+#    name: 'Build targets'
 
-    strategy:
-      matrix:
-        system:
-          - ubuntu-24.04
-        preset:
-          - Targets
-        platform:
-          - x64
-        config:
-          - Debug
-          - RelWithDebInfo
+#    strategy:
+#      matrix:
+#        system:
+#          - ubuntu-24.04
+#        preset:
+#          - Targets
+#        platform:
+#          - x64
+#        config:
+#          - Debug
+#          - RelWithDebInfo
 
-    defaults:
-      run:
-        shell: bash
+#    defaults:
+#      run:
+#        shell: bash
 
-    runs-on: ${{ matrix.system }}
+#    runs-on: ${{ matrix.system }}
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+#    steps:
+#      - name: Checkout
+#        uses: actions/checkout@v7
+#        with:
+#          fetch-depth: 0
 
-      - name: Install LLVM/Clang 18 and libc++
-        run: |
-          wget https://apt.llvm.org/llvm.sh
-          chmod +x llvm.sh
-          sudo ./llvm.sh 18
-          sudo apt-get update
-          sudo apt-get install -y clang-18 lldb-18 lld-18 libc++-18-dev libc++abi-18-dev
+#      - name: Install LLVM/Clang 18 and libc++
+#        run: |
+#          wget https://apt.llvm.org/llvm.sh
+#          chmod +x llvm.sh
+#          sudo ./llvm.sh 18
+#          sudo apt-get update
+#          sudo apt-get install -y clang-18 lldb-18 lld-18 libc++-18-dev libc++abi-18-dev
 
-      - name: Set Clang 18 as default
-        run: |
-          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
-          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
-          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-18 100
-          sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-18 100
+#      - name: Set Clang 18 as default
+#        run: |
+#          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
+#          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
+#          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/clang-18 100
+#          sudo update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-18 100
           
-      - name: Verify versions
-        run: |
-          clang++-18 --version
-          ls -l /usr/include/c++/v1  # Проверка наличия libc++18
+#      - name: Verify versions
+#        run: |
+#          clang++-18 --version
+#          ls -l /usr/include/c++/v1  # Проверка наличия libc++18
         
-      - name: Install SDL3 Linux build dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y \
-          libx11-dev \
-          libxext-dev \
-          libxrandr-dev \
-          libxcursor-dev \
-          libxfixes-dev \
-          libxi-dev \
-          libxinerama-dev \
-          libxss-dev \
-          libwayland-dev \
-          libdrm-dev \
-          libgbm-dev \
-          libudev-dev \
-          libpipewire-0.3-dev \
-          libibus-1.0-dev \
-          libdbus-1-dev \
-          libtbb-dev \
-          liblzo2-2 \
-          liblzo2-dev \
-          libogg-dev \
-          libyaml-cpp-dev \
-          meson \
-          glslang-tools \
-          libvulkan-dev \
-          spirv-headers \
-          ispc
+#      - name: Install SDL3 Linux build dependencies
+#        run: |
+#          sudo apt update
+#          sudo apt install -y \
+#          libx11-dev \
+#          libxext-dev \
+#          libxrandr-dev \
+#          libxcursor-dev \
+#          libxfixes-dev \
+#          libxi-dev \
+#          libxinerama-dev \
+#          libxss-dev \
+#          libwayland-dev \
+#          libdrm-dev \
+#          libgbm-dev \
+#          libudev-dev \
+#          libpipewire-0.3-dev \
+#          libibus-1.0-dev \
+#          libdbus-1-dev \
+#          libtbb-dev \
+#          liblzo2-2 \
+#          liblzo2-dev \
+#          libogg-dev \
+#          libyaml-cpp-dev \
+#          meson \
+#          glslang-tools \
+#          libvulkan-dev \
+#          spirv-headers \
+#          ispc
 
-      - name: Configure targets
-        run: |
-          cmake \
-            -S . \
-            -B build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }} \
-            -G "Ninja Multi-Config" \
-            -DCMAKE_C_COMPILER=clang-18 \
-            -DCMAKE_CXX_COMPILER=clang++-18 \
-            -DIXRAY_UTILS=ON \
-            -DIXRAY_CI=ON \
-            -DIXRAY_PROFILER=OFF
+#      - name: Configure targets
+#        run: |
+#          cmake \
+#            -S . \
+#            -B build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }} \
+#            -G "Ninja Multi-Config" \
+#            -DCMAKE_C_COMPILER=clang-18 \
+#            -DCMAKE_CXX_COMPILER=clang++-18 \
+#            -DIXRAY_UTILS=ON \
+#            -DIXRAY_CI=ON \
+#            -DIXRAY_PROFILER=OFF
 
-      - name: Build targets
-        run: |
-          cmake \
-            --build build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }} \
-            --target TextureCloner xrCompress \
-            --config ${{ matrix.config }} \
-            -j$(nproc)
+#      - name: Build targets
+#        run: |
+#          cmake \
+#            --build build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }} \
+#            --target TextureCloner xrCompress \
+#            --config ${{ matrix.config }} \
+#            -j$(nproc)
 
-      - name: Upload binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: targets-binaries-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
-          path: |
-            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/
-            !build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.pdb
-            !build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.debug
-          if-no-files-found: ignore
+#      - name: Upload binaries
+#        uses: actions/upload-artifact@v7
+#        with:
+#          name: targets-binaries-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
+#          path: |
+#            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/
+#            !build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.pdb
+#            !build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.debug
+#          if-no-files-found: ignore
 
-      - name: Upload symbols
-        uses: actions/upload-artifact@v7
-        if: ${{ matrix.config != 'Release' }}
-        with:
-          name: targets-symbols-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
-          path: |
-            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.pdb
-            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.debug
-          if-no-files-found: ignore
+#      - name: Upload symbols
+#        uses: actions/upload-artifact@v7
+#        if: ${{ matrix.config != 'Release' }}
+#        with:
+#          name: targets-symbols-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
+#          path: |
+#            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.pdb
+#            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/bin/${{ matrix.config }}/*.debug
+#          if-no-files-found: ignore
 
-      - name: Upload libraries
-        uses: actions/upload-artifact@v7
-        with:
-          name: targets-libraries-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
-          path: |
-            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/lib/${{ matrix.config }}/
-          if-no-files-found: ignore
+#      - name: Upload libraries
+#        uses: actions/upload-artifact@v7
+#        with:
+#          name: targets-libraries-${{ matrix.system }}-${{ matrix.platform }}-${{ matrix.config }}-${{ github.sha }}
+#          path: |
+#            build/${{ matrix.platform }}/${{ matrix.preset }}-${{ runner.os }}/lib/${{ matrix.config }}/
+#          if-no-files-found: ignore
 
   pack-assets:
     name: 'Pack assets'
