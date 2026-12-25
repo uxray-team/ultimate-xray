@@ -4,7 +4,7 @@
   <p>
     English
     |
-    <a href="../doc/CONTRIBUTORS.rus.md">
+    <a href="./CONTRIBUTORS.rus.md">
       Русский
     </a>
   </p>
