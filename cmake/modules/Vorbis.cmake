@@ -4,7 +4,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 FetchContent_Declare(
 	libvorbis
 	GIT_REPOSITORY https://github.com/imesense-packages/vorbis.git
-#	GIT_TAG v1.3.7
+	GIT_TAG default
 )
 
 FetchContent_MakeAvailable(libvorbis)
