@@ -89,8 +89,6 @@ protected:
 	void						InitGamepadSelectors		();
 	void						PlaySnd						(eActorMenuSndAction a);
 
-								CUIActorMenuBase			();
-	virtual						~CUIActorMenuBase			();
 	void						PropertiesBoxForWeapon		(CUICellItem* cell_item, PIItem item, bool& b_show);
 	void						PropertiesBoxForAddon		(PIItem item, bool& b_show);
 	void						PropertiesBoxForUsing		(PIItem item, bool& b_show);
@@ -357,6 +355,9 @@ protected:
 	u32 m_cell_item_color_unavaliable = 0xFFFF6464;
 
 public:
+								CUIActorMenuBase			();
+	virtual						~CUIActorMenuBase			();
+
 	CUIDragDropReferenceList*	m_pQuickSlot = nullptr;
 	EMenuMode					GetMenuMode					() {return m_currMenuMode;}
 	CUIPropertiesBox*			m_UIPropertiesBox = nullptr;
@@ -393,7 +394,7 @@ public:
 	CUICellItem*				CurrentItem					();
 	PIItem						CurrentIItem				();
 	PIItem						get_upgrade_item			();
-	virtual void				SetCurrentItem				(CUICellItem* itm) = 0;
+	virtual void				SetCurrentItem				(CUICellItem* itm) {}
 	void						RefreshCurrentItemCell		();
 	virtual void				UpdateActor					() {}
 

@@ -34,6 +34,7 @@
 #include "UIHudStatesWnd.h"
 #include "UITradeWnd.h"
 #include "../InventoryBox.h"
+#include "UIActorMenuBase.h"
 
 using namespace luabind;
 
