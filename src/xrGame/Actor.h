@@ -263,6 +263,7 @@ public:
 			float		HitArtefactsOnBelt		(float hit_power, ALife::EHitType hit_type);
 			float		HitArtefactsOnBeltLegacy(float hit_power, ALife::EHitType hit_type);
 			float		GetProtection_ArtefactsOnBelt(ALife::EHitType hit_type);
+			float		GetProtection_ArtefactsOnBeltLegacy(ALife::EHitType hit_type);
 			float		GetArtefactEquipmentDurabilityModifier() const;
 			float		GetArtefactInventoryWeightModifier() const;
 			float		GetArtefactJumpHeightModifier() const;

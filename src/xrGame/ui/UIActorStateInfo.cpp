@@ -841,9 +841,11 @@ void ui_actor_state_wnd::UpdateActorInfoList(CActor* actor)
 		fwou_value += helmet->GetBoneArmor(spine_bone) * helmet->GetCondition();
 	}
 
+	static bool enableLegacyArtefactFormula = EngineExternal()[EEngineExternalGame::EnableLegacyArtefactFormula];
 	const auto getProtection = [&](float& valueRef, ALife::EHitType hitType) -> float
 	{
-		valueRef += actor->GetProtection_ArtefactsOnBelt(hitType);
+		float protection = enableLegacyArtefactFormula ? actor->GetProtection_ArtefactsOnBeltLegacy(hitType) : actor->GetProtection_ArtefactsOnBelt(hitType);
+		valueRef += protection;
 		return actor->conditions().GetZoneMaxPower(hitType);
 	};
 
@@ -1037,9 +1039,11 @@ void ui_actor_state_wnd::UpdateActorInfoLegacy(CActor* actor)
 		u16 spine_bone = ikv->LL_BoneID("bip01_head");
 		fwou_value += helmet->GetBoneArmor(spine_bone)*helmet->GetCondition();
 	}
+	static bool enableLegacyArtefactFormula = EngineExternal()[EEngineExternalGame::EnableLegacyArtefactFormula];
 	const auto getProtection = [&](float& valueRef, ALife::EHitType hitType) -> float
 		{
-			valueRef += actor->GetProtection_ArtefactsOnBelt(hitType);
+			float protection = enableLegacyArtefactFormula ? actor->GetProtection_ArtefactsOnBeltLegacy(hitType) : actor->GetProtection_ArtefactsOnBelt(hitType);
+			valueRef += protection;
 			return actor->conditions().GetZoneMaxPower(hitType);
 		};
 

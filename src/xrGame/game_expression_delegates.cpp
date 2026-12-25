@@ -81,7 +81,9 @@ DECLARE_BOOSTER_PROTECTION_DELEGATE(eBoostTelepaticProtection);
 #define DECLARE_ARTEFACTS_ON_BELT_PROTECTION_DELEGATE(protectionType) \
 float GetArtefacts##protectionType##Protection() \
 { \
-    return GetActor()->GetProtection_ArtefactsOnBelt(ALife::protectionType); \
+	static bool enableLegacyArtefactFormula = EngineExternal()[EEngineExternalGame::EnableLegacyArtefactFormula];\
+	float protection = enableLegacyArtefactFormula ? GetActor()->GetProtection_ArtefactsOnBeltLegacy(ALife::protectionType) : GetActor()->GetProtection_ArtefactsOnBelt(ALife::protectionType);\
+    return protection; \
 }
 
 DECLARE_ARTEFACTS_ON_BELT_PROTECTION_DELEGATE(eHitTypeBurn);

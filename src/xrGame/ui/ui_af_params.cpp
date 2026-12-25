@@ -236,6 +236,7 @@ void CUIArtefactParams::SetInfo(CInventoryItem& pInvItem)
 
 	const shared_str& af_section = pInvItem.m_section_id.c_str();
 
+	static bool enableLegacyArtefactFormula = EngineExternal()[EEngineExternalGame::EnableLegacyArtefactFormula];
 	if (is_artefact())
 	{
 		for (auto [id, immunity_section, immunity_caption, magnitude, sign_inverse, unit] : af_immunity)
@@ -245,12 +246,12 @@ void CUIArtefactParams::SetInfo(CInventoryItem& pInvItem)
 
 			shared_str const& hit_absorbation_sect = pSettings->r_string(af_section, "hit_absorbation_sect");
 			val = pSettings->r_float(hit_absorbation_sect, immunity_section);
-			if ((!m_immunity_item[id]->GetLegacyMode() && fis_zero(val)) 
-				|| (m_immunity_item[id]->GetLegacyMode() && fsimilar(val, 1.0f)))
+			if ((!enableLegacyArtefactFormula && fis_zero(val))
+				|| (enableLegacyArtefactFormula && fsimilar(val, 1.0f)))
 			{
 				continue;
 			}
-			if (!m_immunity_item[id]->GetLegacyMode())
+			if (!enableLegacyArtefactFormula)
 			{
 				max_val = actor->conditions().GetZoneMaxPower(id);
 				val /= max_val;
@@ -273,7 +274,7 @@ void CUIArtefactParams::SetInfo(CInventoryItem& pInvItem)
 			{
 				continue;
 			}
-			if (m_restore_item[id]->GetLegacyMode())
+			if (enableLegacyArtefactFormula)
 			{
 				val /= actor_val;
 			}
