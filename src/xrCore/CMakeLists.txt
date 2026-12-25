@@ -83,7 +83,7 @@ file(GLOB CORE_SOURCE_XR_API_LIN_FILES "Platform/Linux/*.*")
 file(GLOB_RECURSE CORE_SOURCE_MEMORY_P3_FILES "ptmalloc3/*.*")
 
 # NatVis config
-file(GLOB_RECURSE CORE_NATVIS_FILES "../ixray.natvis")
+file(GLOB_RECURSE CORE_NATVIS_FILES "../uxray.natvis")
 file(GLOB_RECURSE CORE_NUGET_FILES "Packages.config")
 
 source_group("ungrouped" FILES ${CORE_SOURCE_ALL_FILES})
