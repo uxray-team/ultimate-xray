@@ -16,7 +16,6 @@
 #include "../Include/xrRender/RenderDeviceRender.h"
 
 class engine_impl;
-struct RENDERDOC_API_1_6_0;
 union SDL_Event;
 
 #pragma pack(push,4)
@@ -39,8 +38,6 @@ public:
 	virtual				u32					GetSwapchainHeight() = 0;
 
 	virtual				void				ResizeWindow(u32 width, u32 height) = 0;
-
-	virtual				RENDERDOC_API_1_6_0* GetRenderDocAPI() = 0;
 
 	virtual				void				BeginRender() = 0;
 	virtual				void				EndRender() = 0;
@@ -153,8 +150,6 @@ class ENGINE_API CRenderDevice:
 {
 	friend class CPHWorld;
 
-	RENDERDOC_API_1_6_0* pRDocAPI = nullptr;
-
 public:
 	int Width = 0, Height = 0, PosX = 0, PosY = 0;
 
@@ -179,8 +174,6 @@ public:
 
 	void ResizeBuffers(u32 Width, u32 Height);
 	void ResizeWindow(u32 width, u32 height);
-
-	RENDERDOC_API_1_6_0* GetRenderDocAPI() override;
 
 	void BeginRender() override;
 	void EndRender() override;

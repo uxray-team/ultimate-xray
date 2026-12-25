@@ -215,32 +215,8 @@ void InternalDevice11::SetRenderTargets(u32 NumViews, IRHIRenderTargetView* cons
 	}
 }
 
-#if 0
-void CreateRDoc()
-{
-	if (Core.ParamsData.test(ECoreParams::renderdoc))
-	{
-		if (HMODULE mod = LoadLibraryA("renderdoc.dll"))
-		{
-			pRENDERDOC_GetAPI RENDERDOC_GetAPI = (pRENDERDOC_GetAPI)GetProcAddress(mod, "RENDERDOC_GetAPI");
-
-			int ret = RENDERDOC_GetAPI(eRENDERDOC_API_Version_1_5_0, (void**)&Device.pRDocAPI);
-			assert(ret == 1);
-
-			int Major, Minor, Path;
-			Device.pRDocAPI->GetAPIVersion(&Major, &Minor, &Path);
-			Msg("RenderDoc API: %d.%d.%d", Major, Minor, Path);
-		}
-	}
-}
-#endif
-
 bool InternalDevice11::CreateD3D11()
 {
-#if 0
-	CreateRDoc();
-#endif
-
 	// Set up the presentation parameters
 	DXGI_SWAP_CHAIN_DESC sd = {};
 

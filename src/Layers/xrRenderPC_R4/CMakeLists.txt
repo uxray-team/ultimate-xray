@@ -83,9 +83,6 @@ else()
     target_compile_definitions(xrRender_R4 PRIVATE XR_USE_DXVK_NATIVE=1 DXVK_WSI_DRIVER_SDL3=1)
 endif()
 
-## RenderDoc
-target_include_directories(xrRender_R4 PUBLIC "${RENDERDOC_API}")
-
 ## Intel XESS
 #target_include_directories(xrRender_R4 PUBLIC "${INTEL_XESS}")
 #target_link_libraries(xrRender_R4 PUBLIC "${INTEL_XESS_LIB}")

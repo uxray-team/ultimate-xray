@@ -199,7 +199,7 @@ SVS*	CResourceManager::_CreateVS		(const char* _name)
 
 		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
 
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug)) 
+		if (Core.ParamsData.test(ECoreParams::dxdebug)) 
 		{
 			flags |= D3DCOMPILE_DEBUG;
 			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
@@ -313,7 +313,7 @@ SPS*	CResourceManager::_CreatePS			(const char* _name)
 
 		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
 
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
+		if (Core.ParamsData.test(ECoreParams::dxdebug))
 		{
 			flags |= D3DCOMPILE_DEBUG;
 			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
@@ -406,7 +406,7 @@ SGS*	CResourceManager::_CreateGS			(const char* _name)
 
 		DWORD flags = D3DCOMPILE_PACK_MATRIX_ROW_MAJOR;
 
-		if (Core.ParamsData.test(ECoreParams::renderdoc) || Core.ParamsData.test(ECoreParams::dxdebug))
+		if (Core.ParamsData.test(ECoreParams::dxdebug))
 		{
 			flags |= D3DCOMPILE_DEBUG;
 			flags |= D3DCOMPILE_SKIP_OPTIMIZATION;
