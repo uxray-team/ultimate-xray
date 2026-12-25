@@ -58,6 +58,15 @@ void CSE_ALifeItemAmmo::script_register(lua_State *L)
 	];
 }
 
+u8 get_ammo_type(CSE_ALifeItemWeapon* wpn, bool GL)
+{
+	if (GL)
+	{
+		return wpn->a_ammo_type.GrenadeType;
+	}
+	return wpn->a_ammo_type.MagazinedType;
+}
+
 void CSE_ALifeItemWeapon::script_register(lua_State *L)
 {
 	module(L)[
@@ -68,6 +77,7 @@ void CSE_ALifeItemWeapon::script_register(lua_State *L)
 		)
 		.def("clone_addons",						&CSE_ALifeItemWeapon::clone_addons)
 		.def("clone_upgrades",						&CSE_ALifeItemWeapon::clone_upgrades)
+		.def("get_ammo_type",						&get_ammo_type)
 	];
 }
 
