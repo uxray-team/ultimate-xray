@@ -421,4 +421,12 @@ public:
 	const UIInvUpgradeInfo* GetUpgradeInfo() const { return m_upgrade_info; }
 	CUIGamepadLegend*			m_gamepad_legend = nullptr;
 	bool m_should_show_gamepad_legend = true;
+
+	CScriptGameObject* GetCurrentItemAsGameObject();
+	void HighlightForEachInSlot(const luabind::functor<bool>& functor, u8 type, u16 slot_id);
+	void HighlightSectionInSlot(const char* section, u8 type, u16 slot_id = 0);
+
+	// inventory
+	bool						ToSlotScript				(CScriptGameObject* GO, bool force_place, u16 slot_id);
+	bool						ToBeltScript				(CScriptGameObject* GO, bool b_use_cursor_pos);
 };
