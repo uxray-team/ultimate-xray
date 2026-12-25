@@ -169,6 +169,7 @@ public:
 	IC CUIInventoryWnd*	InventoryWnd			() const { return m_InventoryMenu; }
 	IC CUICarBodyWnd*	CarBodyWnd				() const { return m_CarBodyMenu; }
 	IC CUITradeWnd*		TradeWnd				() const { return m_TradeMenu; }
+	IC CUIUpgradeWnd*	UpgradeWnd				() const { return m_UpgradeMenu; }
 	IC CUIPdaWnd*		PdaMenu					() const { return m_PdaMenu;   }
 	IC CUIRadialMenuWeapon*	RadialMenuWeapon	() const { return m_RadialMenuWeapon;   }
 

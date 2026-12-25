@@ -178,10 +178,6 @@ protected:
 
 	void						UpdateButtonsLayout					();
 
-	// inventory
-	bool						ToSlotScript						(CScriptGameObject* GO, bool force_place, u16 slot_id);
-	bool						ToBeltScript						(CScriptGameObject* GO, bool b_use_cursor_pos);
-
 	void						SetActorInfoMP();
 	void						UpdateActorMoneyMP();
 	virtual void				UpdateOutfit						();
@@ -227,8 +223,5 @@ public:
 	
 	void						UpdateInfoWindowVisibility	();
 
-	void HighlightSectionInSlot(const char* section, u8 type, u16 slot_id = 0);
-	CScriptGameObject* GetCurrentItemAsGameObject();
-	void HighlightForEachInSlot(const luabind::functor<bool>& functor, u8 type, u16 slot_id);
 	DECLARE_SCRIPT_REGISTER_FUNCTION
 }; // class CUIActorMenu

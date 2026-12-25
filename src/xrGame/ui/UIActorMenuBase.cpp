@@ -2765,6 +2765,7 @@ void CUIActorMenuBase::TryRepairItem(CUIWindow* w, void* d)
 void CUIActorMenuBase::CallMessageBoxYesNo( const char* text )
 {
 	m_bShowInfoWnds = false;
+	R_ASSERT2(m_message_box_yes_no, "Trying to call message box, but it doesn't exist!");
 	m_message_box_yes_no->SetText(text);
 	m_message_box_yes_no->func_on_ok = CUIWndCallback::void_function( this, &CUIActorMenuBase::OnMesBoxYes );
 	m_message_box_yes_no->func_on_no = CUIWndCallback::void_function( this, &CUIActorMenuBase::OnMesBoxNo );
@@ -2774,6 +2775,7 @@ void CUIActorMenuBase::CallMessageBoxYesNo( const char* text )
 void CUIActorMenuBase::CallMessageBoxOK( const char* text )
 {
 	m_bShowInfoWnds = false;
+	R_ASSERT2(m_message_box_ok, "Trying to call message box, but it doesn't exist!");
 	m_message_box_ok->SetText(text);
 	m_message_box_ok->ShowDialog(false);
 }
@@ -2964,4 +2966,56 @@ void CUIActorMenuBase::SwitchToRightInventory()
 			break;
 		}
 	}
+}
+
+bool CUIActorMenuBase::ToSlotScript(CScriptGameObject* GO, bool force_place, u16 slot_id)
+{
+	CInventoryItem* iitem = GO->object().dcast_CObject()->cast_inventory_item();
+
+	if (!iitem || !GetInventoryOwner()->inventory().InRuck(iitem))
+		return false;
+
+	CUIDragDropListEx* invlist = GetListByType(iActorBag);
+	CUICellContainer* c = invlist->GetContainer();
+
+	xrCriticalSectionGuard guard(c->csUi);
+	CUIWindow::WINDOW_LIST& child_list = c->GetChildWndList();
+
+	for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
+	{
+		CUICellItem* i = (CUICellItem*)(*it);
+		PIItem	pitm = (PIItem)i->m_pData;
+		if (pitm == iitem)
+		{
+			ToSlot(i, force_place, slot_id);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool CUIActorMenuBase::ToBeltScript(CScriptGameObject* GO, bool b_use_cursor_pos)
+{
+	CInventoryItem* iitem = GO->object().dcast_CObject()->cast_inventory_item();
+
+	if (!iitem || !GetInventoryOwner()->inventory().InRuck(iitem))
+		return false;
+
+	CUIDragDropListEx* invlist = GetListByType(iActorBag);
+	CUICellContainer* c = invlist->GetContainer();
+
+	xrCriticalSectionGuard guard(c->csUi);
+	CUIWindow::WINDOW_LIST& child_list = c->GetChildWndList();
+
+	for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
+	{
+		CUICellItem* i = (CUICellItem*)(*it);
+		PIItem	pitm = (PIItem)i->m_pData;
+		if (pitm == iitem)
+		{
+			ToBelt(i, b_use_cursor_pos);
+			return true;
+		}
+	}
+	return false;
 }
