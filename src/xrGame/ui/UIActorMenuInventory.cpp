@@ -54,10 +54,14 @@ void CUIActorMenu::InitInventoryMode()
 	for (u8 i = 1; i <= LAST_SLOT; ++i)
 	{
 		if (m_pInvList[i])
+		{
 			m_pInvList[i]->Show(true);
+		}
 	}
 	if (m_pQuickSlot)
-	m_pQuickSlot->Show(true);
+	{
+		m_pQuickSlot->Show(true);
+	}
 	m_pTrashList->Show(true);
 	m_RightDelimiter->Show(false);
 	if (m_clock_value)
@@ -111,58 +115,6 @@ bool CUIActorMenu::DropAllItemsFromRuck( bool quest_force )
 
 	SetCurrentItem( nullptr );
 	return true;
-}
-
-bool CUIActorMenu::ToSlotScript(CScriptGameObject* GO, bool force_place, u16 slot_id)
-{
-	CInventoryItem* iitem = GO->object().dcast_CObject()->cast_inventory_item();
-
-	if (!iitem || !m_pActorInvOwner->inventory().InRuck(iitem))
-		return false;
-
-	CUIDragDropListEx* invlist = GetListByType(iActorBag);
-	CUICellContainer* c = invlist->GetContainer();
-
-	xrCriticalSectionGuard guard(c->csUi);
-	CUIWindow::WINDOW_LIST& child_list = c->GetChildWndList();
-
-	for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
-	{
-		CUICellItem* i = (CUICellItem*)(*it);
-		PIItem	pitm = (PIItem)i->m_pData;
-		if (pitm == iitem)
-		{
-			ToSlot(i, force_place, slot_id);
-			return true;
-		}
-	}
-	return false;
-}
-
-bool CUIActorMenu::ToBeltScript(CScriptGameObject* GO, bool b_use_cursor_pos)
-{
-	CInventoryItem* iitem = GO->object().dcast_CObject()->cast_inventory_item();
-
-	if (!iitem || !m_pActorInvOwner->inventory().InRuck(iitem))
-		return false;
-
-	CUIDragDropListEx* invlist = GetListByType(iActorBag);
-	CUICellContainer* c = invlist->GetContainer();
-
-	xrCriticalSectionGuard guard(c->csUi);
-	CUIWindow::WINDOW_LIST& child_list = c->GetChildWndList();
-
-	for (WINDOW_LIST_it it = child_list.begin(); child_list.end() != it; ++it)
-	{
-		CUICellItem* i = (CUICellItem*)(*it);
-		PIItem	pitm = (PIItem)i->m_pData;
-		if (pitm == iitem)
-		{
-			ToBelt(i, b_use_cursor_pos);
-			return true;
-		}
-	}
-	return false;
 }
 
 void CUIActorMenu::UpdateOutfit()

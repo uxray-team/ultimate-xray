@@ -9,20 +9,20 @@
 #include "pch_script.h"
 #include "UIActorMenu.h"
 #include "UIGameCustom.h"
-
+#include "UIInventoryWnd.h"
 #include "../../xrUI/Widgets/UIWindow.h"
 #include "UICellItemFactory.h"
 #include "UIDragDropListEx.h"
 #include "UIDragDropReferenceList.h"
 #include "UICellCustomItems.h"
-
+#include "UICarBodyWnd.h"
 #include "../Actor.h"
 #include "../inventory_item.h"
 #include "UICellItem.h"
 #include "../ai_space.h"
 #include "../../xrScripts/script_engine.h"
 #include "eatable_item.h"
-
+#include "UIUpgradeWnd.h"
 #include "UIPdaWnd.h"
 #include "../../xrUI/Widgets/UITabControl.h"
 #include "UIInventoryUpgradeWnd.h"
@@ -32,38 +32,91 @@
 #include "UICompassBar.h"
 #include "UIMotionIcon.h"
 #include "UIHudStatesWnd.h"
-
+#include "UITradeWnd.h"
 #include "../InventoryBox.h"
 
 using namespace luabind;
 
 CUIActorMenu* GetActorMenu()
 {
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
 	return CurrentGameUI()->ActorMenu();
+}
+
+CUIInventoryWnd* GetInventoryWindow()
+{
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
+	return CurrentGameUI()->InventoryWnd();
+}
+
+CUICarBodyWnd* GetCarBodyWindow()
+{
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
+	return CurrentGameUI()->CarBodyWnd();
+}
+
+CUITradeWnd* GetTradeWindow()
+{
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
+	return CurrentGameUI()->TradeWnd();
+}
+
+CUIUpgradeWnd* GetLegacyUpgradeWindow()
+{
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
+	return CurrentGameUI()->UpgradeWnd();
 }
 
 CUIPdaWnd* GetPDAMenu()
 {
+	if (!CurrentGameUI())
+	{
+		return nullptr;
+	}
 	return CurrentGameUI()->PdaMenu();
 }
 
 CUIMainIngameWnd* GetMainGameMenu()
 {
 	if (CUIGameCustom* ui = CurrentGameUI())
+	{
 		return ui->UIMainIngameWnd;
+	}
 	return nullptr;
 }
 
 u8 GrabMenuMode()
 {
-	return (u8)(CurrentGameUI()->ActorMenu()->GetMenuMode());
+	if (!CurrentGameUI() || !CurrentGameUI()->GetActiveInventoryWindow())
+	{
+		return 0;
+	}
+
+	return (u8)(CurrentGameUI()->GetActiveInventoryWindow()->GetMenuMode());
 }
 
 void ActorMenuSetPartner_script(CUIActorMenu* menu, CScriptGameObject* GO)
 {
 	CInventoryOwner* io = GO->object().cast_inventory_owner();
 	if (io)
+	{
 		menu->SetPartner(io);
+	}
 }
 
 void ActorMenuSetInvbox_script(CUIActorMenu* menu, CScriptGameObject* GO)
@@ -77,6 +130,7 @@ void ActorMenuSetInvbox_script(CUIActorMenu* menu, CScriptGameObject* GO)
 
 void ActorMenuSetActor_script(CUIActorMenu* menu, CScriptGameObject* GO)
 {
+	R_ASSERT2(menu, "Actor menu must be initialized before calling SetActor()");
 	menu->SetActor(Actor()->cast_inventory_owner());
 }
 
@@ -103,7 +157,7 @@ CScriptGameObject* ActorMenuGetInvbox_script(CUIActorMenu* menu)
 	return (0);
 }
 
-CScriptGameObject* CUIActorMenu::GetCurrentItemAsGameObject()
+CScriptGameObject* CUIActorMenuBase::GetCurrentItemAsGameObject()
 {
 	CGameObject* GO = CurrentIItem() != nullptr ? CurrentIItem()->cast_game_object() : nullptr;
 	if (GO != nullptr)
@@ -114,34 +168,34 @@ CScriptGameObject* CUIActorMenu::GetCurrentItemAsGameObject()
 	return 0;
 }
 
-void CUIActorMenu::HighlightForEachInSlot(const luabind::functor<bool>& functor, u8 type, u16 slot_id)
+void CUIActorMenuBase::HighlightForEachInSlot(const luabind::functor<bool>& functor, u8 type, u16 slot_id)
 {
 	if (!functor)
 		return;
 
-	CUIDragDropListEx* slot_list = m_pInventoryBagList;
+	CUIDragDropListEx* slot_list = GetActorList();
 	switch (type)
 	{
 	case EDDListType::iActorBag:
-		slot_list = m_pInventoryBagList;
+		slot_list = GetActorList();
 		break;
 	case EDDListType::iActorBelt:
-		slot_list = m_pInventoryBeltList;
+		slot_list = GetBeltList();
 		break;
 	case EDDListType::iActorSlot:
 		slot_list = GetSlotList(slot_id);
 		break;
 	case EDDListType::iActorTrade:
-		slot_list = m_pTradeActorBagList;
+		slot_list = GetTradeActorBagList();
 		break;
 	case EDDListType::iDeadBodyBag:
-		slot_list = m_pDeadBodyBagList;
+		slot_list = GetPartnerList();
 		break;
 	case EDDListType::iPartnerTrade:
-		slot_list = m_pTradePartnerList;
+		slot_list = GetTradePartnerList();
 		break;
 	case EDDListType::iPartnerTradeBag:
-		slot_list = m_pTradePartnerBagList;
+		slot_list = GetTradePartnerBagList();
 		break;
 	case EDDListType::iQuickSlot:
 		slot_list = m_pQuickSlot;
@@ -268,35 +322,37 @@ void CUIActorMenu::CurModeToScript()
 {
 	int mode = (int)m_currMenuMode;
 	luabind::functor<void>	funct;
-	R_ASSERT( ai().script_engine().functor( "actor_menu.actor_menu_mode", funct ) );
-	funct( mode );
+	if (ai().script_engine().functor("actor_menu.actor_menu_mode", funct))
+	{
+		funct(mode);
+	}
 }
 
-void CUIActorMenu::HighlightSectionInSlot(const char* section, u8 type, u16 slot_id)
+void CUIActorMenuBase::HighlightSectionInSlot(const char* section, u8 type, u16 slot_id)
 {
-	CUIDragDropListEx* slot_list = m_pInventoryBagList;
+	CUIDragDropListEx* slot_list = GetActorList();
 	switch (type)
 	{
 	case EDDListType::iActorBag:
-		slot_list = m_pInventoryBagList;
+		slot_list = GetActorList();
 		break;
 	case EDDListType::iActorBelt:
-		slot_list = m_pInventoryBeltList;
+		slot_list = GetBeltList();
 		break;
 	case EDDListType::iActorSlot:
 		slot_list = GetSlotList(slot_id);
 		break;
 	case EDDListType::iActorTrade:
-		slot_list = m_pTradeActorBagList;
+		slot_list = GetTradeActorBagList();
 		break;
 	case EDDListType::iDeadBodyBag:
-		slot_list = m_pDeadBodyBagList;
+		slot_list = GetPartnerList();
 		break;
 	case EDDListType::iPartnerTrade:
-		slot_list = m_pTradePartnerList;
+		slot_list = GetTradePartnerList();
 		break;
 	case EDDListType::iPartnerTradeBag:
-		slot_list = m_pTradePartnerBagList;
+		slot_list = GetTradePartnerBagList();
 		break;
 	case EDDListType::iQuickSlot:
 		slot_list = m_pQuickSlot;
@@ -317,7 +373,7 @@ void CUIActorMenu::HighlightSectionInSlot(const char* section, u8 type, u16 slot
 		if (!item)
 			continue;
 
-		if (!strcmp(section, item->m_section_id.c_str()) == 0)
+		if (xr_strcmp(section, item->m_section_id.c_str()))
 			continue;
 
 		ci->m_select_armament = true;
@@ -362,7 +418,7 @@ void pda_switch_zoom(CUIPdaWnd* pda)
 	}
 }
 
-void ActorMenu_ShowGamepadLegend(CUIActorMenu* menu, bool b)
+void ActorMenu_ShowGamepadLegend(CUIActorMenuBase* menu, bool b)
 {
 	if (!menu)
 	{
@@ -391,31 +447,46 @@ void CUIActorMenu::script_register(lua_State *L)
 				value("iTrashSlot", int(EDDListType::iTrashSlot))
 			],
 
-			class_< CUIActorMenu, CUIDialogWnd, CUIWndCallback>("CUIActorMenu")
+			class_< CUIActorMenuBase, CUIDialogWnd, CUIWndCallback>("CUIActorMenuBase")
 				.def(constructor<>())
-				.def("get_drag_item", &CUIActorMenu::GetCurrentItemAsGameObject)
-				.def("highlight_section_in_slot", &CUIActorMenu::HighlightSectionInSlot)
-				.def("highlight_for_each_in_slot", &CUIActorMenu::HighlightForEachInSlot)
-				.def("refresh_current_cell_item", &CUIActorMenu::RefreshCurrentItemCell)
-				.def("UpdateConditionProgressBars", &CUIActorMenu::UpdateConditionProgressBars)
-				.def("CallMessageBoxYesNo", &CUIActorMenu::CallMessageBoxYesNo)
-				.def("CallMessageBoxOK", &CUIActorMenu::CallMessageBoxOK)
-				.def("IsShown", &CUIActorMenu::IsShown)
-				.def("ShowDialog", &CUIActorMenu::ShowDialog)
-				.def("HideDialog", &CUIActorMenu::HideDialog)
-				.def("ToSlot", &CUIActorMenu::ToSlotScript)
-				.def("ToBelt", &CUIActorMenu::ToBeltScript)
+				.def("highlight_section_in_slot", &CUIActorMenuBase::HighlightSectionInSlot)
+				.def("highlight_for_each_in_slot", &CUIActorMenuBase::HighlightForEachInSlot)
+				.def("get_drag_item", &CUIActorMenuBase::GetCurrentItemAsGameObject)
+				.def("refresh_current_cell_item", &CUIActorMenuBase::RefreshCurrentItemCell)
+				.def("UpdateConditionProgressBars", &CUIActorMenuBase::UpdateConditionProgressBars)
+				.def("CallMessageBoxYesNo", &CUIActorMenuBase::CallMessageBoxYesNo)
+				.def("CallMessageBoxOK", &CUIActorMenuBase::CallMessageBoxOK)
+				.def("IsShown", &CUIActorMenuBase::IsShown)
+				.def("ShowDialog", &CUIActorMenuBase::ShowDialog)
+				.def("HideDialog", &CUIActorMenuBase::HideDialog)
+				.def("ToSlot", &CUIActorMenuBase::ToSlotScript)
+				.def("ToBelt", &CUIActorMenuBase::ToBeltScript)
+				.def("GetMenuMode", &CUIActorMenuBase::GetMenuMode)
+				.def("ShowGamepadLegend", &ActorMenu_ShowGamepadLegend)
+				.def("SetInventorySortSystem", &CUIActorMenuBase::SetInventorySortSystemScript)
+				.def("GetInventorySortSystem", &CUIActorMenuBase::GetInventorySortSystemScript),
+
+			class_< CUIActorMenu, CUIActorMenuBase>("CUIActorMenu")
+				.def(constructor<>())
 				.def("SetMenuMode", &CUIActorMenu::SetMenuMode)
-				.def("GetMenuMode", &CUIActorMenu::GetMenuMode)
 				.def("GetPartner", &ActorMenuGetPartner_script)
 				.def("GetInvBox", &ActorMenuGetInvbox_script)
 				.def("SetPartner", &ActorMenuSetPartner_script)
 				.def("SetInvBox", &ActorMenuSetInvbox_script)
-				.def("SetActor", &ActorMenuSetActor_script)
-				.def("ShowGamepadLegend", &ActorMenu_ShowGamepadLegend)
-				.def("SetInventorySortSystem", &CUIActorMenu::SetInventorySortSystemScript)
-				.def("GetInventorySortSystem", &CUIActorMenu::GetInventorySortSystemScript),
+				.def("SetActor", &ActorMenuSetActor_script),
 			
+			class_< CUIInventoryWnd, CUIActorMenuBase>("CUIInventoryWnd")
+				.def(constructor<>()),
+
+			class_< CUICarBodyWnd, CUIActorMenuBase>("CUICarBodyWnd")
+				.def(constructor<>()),
+
+			class_< CUITradeWnd, CUIActorMenuBase>("CUITradeWnd")
+				.def(constructor<>()),
+
+			class_< CUIUpgradeWnd, CUIActorMenuBase>("CUIUpgradeWnd")
+				.def(constructor<>()),
+
 			class_< CUIPdaWnd, CUIDialogWnd>("CUIPdaWnd")
 				.def(constructor<>())
 				.def("IsShown", &CUIPdaWnd::IsShown)
@@ -491,6 +562,10 @@ void CUIActorMenu::script_register(lua_State *L)
 	module(L, "ActorMenu")
 	[
 		def("get_pda_menu", &GetPDAMenu),
+		def("get_inventory_window", &GetInventoryWindow),
+		def("get_carbody_window", &GetCarBodyWindow),
+		def("get_trade_window", &GetTradeWindow),
+		def("get_upgrade_window", &GetLegacyUpgradeWindow),
 		def("get_actor_menu", &GetActorMenu),
 		def("get_menu_mode", &GrabMenuMode),
 		def("get_maingame",&GetMainGameMenu)
