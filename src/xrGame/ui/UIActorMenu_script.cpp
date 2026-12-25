@@ -447,7 +447,7 @@ void CUIActorMenu::script_register(lua_State *L)
 				value("iTrashSlot", int(EDDListType::iTrashSlot))
 			],
 
-			class_< CUIActorMenuBase, CUIDialogWnd, CUIWndCallback>("CUIActorMenuBase")
+			class_< CUIActorMenuBase, CUIDialogWnd>("CUIActorMenuBase")
 				.def(constructor<>())
 				.def("highlight_section_in_slot", &CUIActorMenuBase::HighlightSectionInSlot)
 				.def("highlight_for_each_in_slot", &CUIActorMenuBase::HighlightForEachInSlot)
@@ -466,7 +466,7 @@ void CUIActorMenu::script_register(lua_State *L)
 				.def("SetInventorySortSystem", &CUIActorMenuBase::SetInventorySortSystemScript)
 				.def("GetInventorySortSystem", &CUIActorMenuBase::GetInventorySortSystemScript),
 
-			class_< CUIActorMenu, CUIActorMenuBase>("CUIActorMenu")
+			class_< CUIActorMenu, CUIActorMenuBase, CUIWndCallback>("CUIActorMenu")
 				.def(constructor<>())
 				.def("SetMenuMode", &CUIActorMenu::SetMenuMode)
 				.def("GetPartner", &ActorMenuGetPartner_script)
