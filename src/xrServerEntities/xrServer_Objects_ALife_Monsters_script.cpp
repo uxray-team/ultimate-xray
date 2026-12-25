@@ -69,6 +69,7 @@ void CSE_ALifeTraderAbstract::script_register(lua_State *L)
 			("cse_alife_trader_abstract")
 //			.def(		constructor<const char*>())
 #ifdef XRGAME_EXPORTS
+			.def_readwrite("money", &CSE_ALifeTraderAbstract::m_dwMoney)
 			.def("community",		&CSE_ALifeTraderAbstract::CommunityName)
 			.def("profile_name",	&profile_name_script)
 			.def("set_profile_name", &profile_name_set_script)
@@ -104,6 +105,8 @@ void CSE_ALifeAnomalyZone::script_register(lua_State *L)
 			CSE_ALifeDynamicObject,
 			CSE_Shape
 		)
+		.def("form_shape_sphere", &CSE_Shape::form_shape_sphere)
+		.def("form_shape_box", &CSE_Shape::form_shape_box)
 	];
 }
 
