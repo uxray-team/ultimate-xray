@@ -187,7 +187,7 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
 					xr_strconcat(currentDate, time.GetYearString().c_str(), ".", time.GetMonthString().c_str(), ".", time.GetDayString().c_str());
 					xr_strconcat(currentTime, time.GetHoursString().c_str(), ".", time.GetMinutesString().c_str(), ".", time.GetSecondsString().c_str());
 					string_path optickFileName{};
-					xr_strconcat(optickFileName, "ixray-optick-", currentDate, "-", currentTime, "-", Core.UserName, ".opt");
+					xr_strconcat(optickFileName, "uxray-optick-", currentDate, "-", currentTime, "-", Core.UserName, ".opt");
 
 					PROF_SAVE_CAPTURE(optickFileName);
 				}
