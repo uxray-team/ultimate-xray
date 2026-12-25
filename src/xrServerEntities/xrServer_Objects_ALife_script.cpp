@@ -57,6 +57,7 @@ void CSE_ALifeObject::script_register(lua_State *L)
 		.def_readwrite	("m_level_vertex_id",	&CSE_ALifeObject::m_tNodeID)
 		.def_readwrite	("m_game_vertex_id",	&CSE_ALifeObject::m_tGraphID)
 		.def_readwrite	("m_story_id",			&CSE_ALifeObject::m_story_id)
+		.def_readwrite	("m_ini_string",		&CSE_ALifeObject::m_ini_string)
 	];
 }
 

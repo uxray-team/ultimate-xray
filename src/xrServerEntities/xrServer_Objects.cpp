@@ -77,6 +77,25 @@ void CSE_Shape::cform_write					(NET_Packet	&tNetPacket)
 	}
 }
 
+void CSE_Shape::form_shape_sphere(Fvector p, float radius)
+{
+	shapes.clear				();
+	shape_def					S;
+	S.type						= 0;
+	S.data.sphere.P				= p;
+	S.data.sphere.R				= radius;
+	shapes.push_back			(S);
+}
+
+void CSE_Shape::form_shape_box(Fmatrix matrix)
+{
+	shapes.clear				();
+	shape_def					S;
+	S.type						= 1;
+	S.data.box					= matrix;
+	shapes.push_back			(S);
+}
+
 void CSE_Shape::assign_shapes	(CShapeData::shape_def* _shapes, u32 _cnt)
 {
 	shapes.resize	(_cnt);

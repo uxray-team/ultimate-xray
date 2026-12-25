@@ -176,6 +176,8 @@ SERVER_ENTITY_DECLARE_BEGIN2(CSE_Shape,ISE_Shape,CShapeData)
 public:
 	void							cform_read		(NET_Packet& P);
 	void							cform_write		(NET_Packet& P);
+	void							form_shape_sphere(Fvector p, float radius);
+	void							form_shape_box	(Fmatrix matrix);
 									CSE_Shape		();
 	virtual							~CSE_Shape		();
 	virtual ISE_Shape*  	shape			() = 0;
