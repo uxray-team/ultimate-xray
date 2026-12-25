@@ -1,7 +1,7 @@
 <div align="center">
   <h1>Ultimate X-Ray</h1>
 
-  <h4><i>IX-Ray 1.6</i> game engine fork with more focus on stability and gameplay features</h4>
+  <h4><i>IX-Ray Engine</i> fork with more focus on stability and gameplay features</h4>
 
   <p>
     English
