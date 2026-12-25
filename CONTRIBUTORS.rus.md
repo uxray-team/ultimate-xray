@@ -1,6 +1,6 @@
 # Контрибьюторы
 
-[English](../.github/CONTRIBUTORS.md) | Русский
+[English](./CONTRIBUTORS.md) | Русский
 
 # Список контрибьюторов Ultimate X-Ray
 
