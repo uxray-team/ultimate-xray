@@ -402,7 +402,7 @@ ENGINE_API void EngineLoadStage1(char* lpCmdLine)
 	}
 
 	compute_build_id			();
-	Core._initialize			("IXRay",nullptr, true, fsgame[0] ? fsgame : nullptr);
+	Core._initialize			("UXRay",nullptr, true, fsgame[0] ? fsgame : nullptr);
 
 	InitSettings				();
 
