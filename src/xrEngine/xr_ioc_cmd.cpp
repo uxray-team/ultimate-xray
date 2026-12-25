@@ -326,8 +326,10 @@ void CCC_LoadCFG::Execute(const char* args)
 		while (!F->eof())
 		{
 			F->r_string(str,sizeof(str));
-			if(allow(str))
+			if (str[0] && str[0] != '\r' && allow(str))
+			{
 				Console->Execute(str);
+			}
 		}
 		FS.r_close(F);
 		Msg("[%s] successfully loaded.",cfg_full_name);
