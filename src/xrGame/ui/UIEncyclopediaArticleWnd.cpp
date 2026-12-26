@@ -85,7 +85,9 @@ void CUIEncyclopediaArticleWnd::SetArticle(CEncyclopediaArticle* article)
 			m_bUsedModel				= false;
 		}
 	}
-	m_UIText->SetTextST					(article->data()->text.c_str());
+	const char* articleText = article->data()->text.c_str();
+	m_UIText->SetTextSource				(articleText);
+	m_UIText->SetTextST					(articleText);
 	m_UIText->AdjustHeightToText		();
 
 	AdjustLauout						();
@@ -118,4 +120,10 @@ bool CUIEncyclopediaArticleWnd::OnMouseAction(float x, float y, EUIMessages mous
 		m_UIModel->SetXYZ(xyz);
 	}
 	return inherited::OnMouseAction(x, y, mouse_action);
+}
+
+void CUIEncyclopediaArticleWnd::OnInputTypeChange()
+{
+	inherited::OnInputTypeChange();
+	m_UIText->ReloadText();
 }
