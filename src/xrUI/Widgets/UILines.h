@@ -51,6 +51,7 @@ CGameFont::EGradientMode	GetTextGradientMode()						{return m_eTextGradientMode;
 			void			Draw										(float x, float y);
 			void			DrawWS										(float x, float y); // TODO Emmis: временое решение для рендера текста субтитров
 
+			void			SetTextSource								(const char* text) { m_text_src = text; }
 
     // CDeviceResetNotifier methods
 	virtual void			OnDeviceReset								();

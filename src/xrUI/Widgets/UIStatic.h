@@ -51,6 +51,7 @@ public:
 	virtual void SetText(const char* txt);
 			void SetTextIfNodeExist(const char* txt);
 	virtual void SetTextST(const char* txt) { TextItemControl()->SetTextST(txt); }
+	void SetTextSource(const char* txt) { TextItemControl()->SetTextSource(txt); }
 	virtual void SetTextColor(u32 clr) { TextItemControl()->SetTextColor(clr); }
 	void InitSVG(CUIXml& xml_doc, const char* path, int index) override;
 	bool isSVGPresented(void) const override;
