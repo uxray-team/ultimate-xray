@@ -1250,12 +1250,21 @@ bool CWeaponMagazinedWGrenade::GetBriefInfo(II_BriefInfo& info)
 		info.cur_ammo = "∞";
 	}
 
-	if (m_iQueueSize == WEAPON_ININITE_QUEUE)
-		info.fire_mode._set("A");
+	if (HasFireModes())
+	{
+		if (m_iQueueSize == WEAPON_ININITE_QUEUE)
+		{
+			info.fire_mode = "A";
+		}
+		else
+		{
+			xr_sprintf(int_str, "%d", m_iQueueSize);
+			info.fire_mode = int_str;
+		}
+	}
 	else
 	{
-		xr_sprintf(int_str, "%d", m_iQueueSize);
-		info.fire_mode._set(int_str);
+		info.fire_mode = "";
 	}
 
 	const int at = GetSuitableAmmoTotal() - (GetAmmoElapsed() + iAmmoChamberElapsed); // update m_BriefInfo_CalcFrame
