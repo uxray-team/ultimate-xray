@@ -196,7 +196,7 @@ void CScriptGameObject::set_enemy_callback(const luabind::functor<bool> &functor
 	}
 	else
 	{
-		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CCreature : cannot access class member set_enemy_callback!");
+		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeInfo, "CCreature : cannot access class member set_enemy_callback!");
 	}
 }
 
@@ -208,7 +208,7 @@ void CScriptGameObject::set_enemy_callback(const luabind::functor<bool> &functor
 	}
 	else
 	{
-		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CCreature : cannot access class member set_enemy_callback!");
+		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeInfo, "CCreature : cannot access class member set_enemy_callback!");
 	}
 }
 
@@ -220,7 +220,7 @@ void CScriptGameObject::set_enemy_callback()
 	}
 	else
 	{
-		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CCreature : cannot access class member set_enemy_callback!");
+		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeInfo, "CCreature : cannot access class member set_enemy_callback!");
 	}
 }
 
