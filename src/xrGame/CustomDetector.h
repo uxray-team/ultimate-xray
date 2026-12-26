@@ -16,6 +16,7 @@ class CCustomDetector : public CCustomDevice, public IPowerManager
 protected:
 	CUIArtefactDetectorBase* m_ui = nullptr;
 	CAfList	m_artefacts;
+	CZoneList m_zones;
 public:
 	bool m_need_refresh = false;
 public:
@@ -37,8 +38,10 @@ public:
 	void save(NET_Packet& output_packet) override;
 	void load(IReader& input_packet) override;
 
+	virtual void OnMoveToBelt(const SInvItemPlace& prev);
 protected:
 	void UpdateWork() override;
+	void UpdateAnomaliesLegacy();
 	virtual void UpdateAf() {};
 	virtual void CreateUI() {};
 };

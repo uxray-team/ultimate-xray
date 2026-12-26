@@ -160,6 +160,7 @@ CUIHudStatesWnd::CUIHudStatesWnd()
         m_zone_cur_power[i] = 0.0f;
 //--        m_zone_max_power[i] = 1.0f;
         m_zone_feel_radius[i] = 1.0f;
+        m_zone_threshold[i] = 1.0f;
     }
     m_zone_hit_type[ALife::infl_rad ] = ALife::eHitTypeRadiation;
     m_zone_hit_type[ALife::infl_fire] = ALife::eHitTypeBurn;

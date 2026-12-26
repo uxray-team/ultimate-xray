@@ -117,6 +117,7 @@ protected:
 		eBulletFliesThrough		=(1<<19),
 		eBulletRicochet			=(1<<20),
 		eBulletRandom			=(1<<21),
+		eVisibleByDetector		=(1<<22),
 	};
 	u32					m_owner_id;
 	u32					m_ttl;
@@ -314,6 +315,11 @@ protected:
 	virtual		void		OnMove						();
 	Fvector					m_vPrevPos;
 	u32						m_dwLastTimeMoved;
+	
+	//видимость зоны детектором
+public:
+				bool		VisibleByDetector			() {return !!m_zone_flags.test(eVisibleByDetector);}
+
 public:
 	//FFx0001++
 	xr_vector<CGameObject*> lastScannedObjects;

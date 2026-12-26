@@ -99,8 +99,8 @@ void CUIArtefactDetectorSimple::construct(CSimpleDetector* p)
 {
 	m_parent = p;
 	const shared_str& hud_section = p->HudSection();
-	m_fFlash_light_range = pSettings->r_float(hud_section, "flash_light_range");
-	m_fOnOff_light_range = pSettings->r_float(hud_section, "onoff_light_range");
+	m_fFlash_light_range = READ_IF_EXISTS(pSettings, r_float, hud_section, "flash_light_range", 0.1f);
+	m_fOnOff_light_range = READ_IF_EXISTS(pSettings, r_float, hud_section, "onoff_light_range", 0.1f);
 	Flash(false, 0.0f);
 }
 

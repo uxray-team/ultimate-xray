@@ -39,6 +39,5 @@ public:
 
 protected:
 	void UpdateWork() override;
-	CZoneList m_zones;
 };
 
