@@ -6,7 +6,7 @@
 #include "../ui_base.h"
 
 #include "../Include/xrRender/UIRender.h"
-
+#include "../xrEngine/xr_input.h"
 #include "UIBtnHint.h"
 #include "UICursor.h"
 
@@ -397,7 +397,7 @@ void CUIStatic::DrawHighlightedText() {
 
 bool CUIStatic::IsHighlightText()
 {
-	return m_bCursorOverWindow;
+	return !pInput->GetControllerMode() && m_bCursorOverWindow;
 }
 
 void CUIStatic::SetFont(CGameFont* pFont) 
