@@ -162,6 +162,7 @@ void CAnomalyZone::Load(const char* section)
 	m_zone_flags.set(eIgnoreNonAlive,	pSettings->r_bool(section,	"ignore_nonalive"));
 	m_zone_flags.set(eIgnoreSmall,		pSettings->r_bool(section,	"ignore_small"));
 	m_zone_flags.set(eIgnoreArtefact,	pSettings->r_bool(section,	"ignore_artefacts"));
+	m_zone_flags.set(eVisibleByDetector,READ_IF_EXISTS(pSettings, r_bool, section, "visible_by_detector", true));
 
 	//загрузить времена для зоны
 	m_StateTime[eZoneStateIdle]			= -1;

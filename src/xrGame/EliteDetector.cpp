@@ -246,7 +246,6 @@ CScientificDetector::CScientificDetector()
 
 CScientificDetector::~CScientificDetector()
 {
-	m_zones.destroy();
 }
 
 void  CScientificDetector::Load(const char* section)
@@ -315,14 +314,11 @@ void CScientificDetector::shedule_Update(u32 dt)
 
 	Fvector P;
 	P.set(H_Parent()->Position());
-	m_zones.feel_touch_update(P, AfDetectRadius());
 }
 
 void CScientificDetector::OnH_B_Independent(bool just_before_destroy)
 {
 	inherited::OnH_B_Independent(just_before_destroy);
-
-	m_zones.clear();
 }
 
 
