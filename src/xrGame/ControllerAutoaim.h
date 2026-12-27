@@ -38,6 +38,7 @@ public:
 
 	static bool PredicateSortTargetEstims(const AutoAimCandidate& t1, const AutoAimCandidate& t2);
 
-	bool auto_aim_pick_target(CActor* pActor, CActorMemory* pMem, CEntityAlive*& pTarget);
-	void look_at_pos_for_aiming(Fvector& dest, const CEntityAlive* pTarget);
+	bool AutoaimPickTarget(CActor* pActor, CActorMemory* pMem, CEntityAlive*& pTarget);
+	void LookAtPosForAiming(Fvector& dest, const CEntityAlive* pTarget);
+	bool LookingAtPotentialTarget(CActor* pActor);
 };
