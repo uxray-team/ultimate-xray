@@ -384,6 +384,7 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
 		}
 
 		UIDesc->ScrollToBegin				();
+		UIDesc->ForceUpdate					();
 	}
 	if(UIItemImage)
     {
