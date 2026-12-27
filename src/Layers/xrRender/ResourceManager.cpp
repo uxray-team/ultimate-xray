@@ -431,12 +431,12 @@ void CResourceManager::DeferredUnload()
 	if (!RDEVICE.b_is_Ready)
 		return;
 
+#ifdef USE_DX11
 #ifndef _EDITOR
 	if (!ps_r__common_flags.test(RFLAG_DD_TEX_LOAD))
 		return;
 #endif
 
-#ifdef USE_DX11
 	FluidManager.Destroy();
 #endif
 
