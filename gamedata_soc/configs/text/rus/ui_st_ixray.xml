@@ -1082,4 +1082,16 @@
 		<text>Пароль</text>
 		<text_gamepad>$$ACTION_UI_ACTION_1$$ Пароль</text_gamepad>
 	</string>
+	<string id="ui_mm_gamepad_legend_enabled">
+		<text>Подсказки по управлению</text>
+	</string>
+	<string id="ui_mm_gamepad_autoaim_enabled">
+		<text>Помощь в прицеливании</text>
+	</string>
+	<string id="ui_mm_touchpad">
+		<text>Сенсорная панель</text>
+	</string>
+	<string id="ui_mm_touchpad_sens">
+		<text>Чувствительность</text>
+	</string>
 </string_table>

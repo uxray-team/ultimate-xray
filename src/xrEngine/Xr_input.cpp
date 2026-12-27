@@ -21,6 +21,10 @@ ENGINE_API bool		psGyroscopeInvertY	= false;
 
 ENGINE_API float	psTouchpadSens		= 4.0f;
 
+ENGINE_API bool		psGamepadAutoaimEnabled	= true;
+
+ENGINE_API bool		psGamepadLegendEnabled = true;
+
 static bool g_exclusive	= true;
 static void on_error_dialog			(bool before)
 {
