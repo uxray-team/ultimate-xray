@@ -162,6 +162,7 @@ void CUIScrollBar::Show(bool show)
 		return;
 	}
 	ScrollBarBase::Show(show);
+	UpdateScrollBar();
 }
 
 void CUIScrollBar::Enable(bool enable)
