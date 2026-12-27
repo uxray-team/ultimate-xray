@@ -1023,7 +1023,7 @@ void CActor::IR_GamepadKeyPress(int id)
 	}
 	else if(inventory().Action((u16)bind, CMD_START))	
 	{
-		if (bind == kWPN_ZOOM)
+		if (psGamepadAutoaimEnabled && bind == kWPN_ZOOM)
 		{
 			CWeapon* wpn = inventory().ActiveItem() ? inventory().ActiveItem()->cast_weapon() : nullptr;
 

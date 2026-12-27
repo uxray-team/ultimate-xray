@@ -2,10 +2,11 @@
 #include "UIGamepadLegend.h"
 #include "UIStatic.h"
 #include "../../xrEngine/xr_input.h"
+#include "../../xrEngine/IInputReceiver.h"
 
 void CUIGamepadLegend::Draw()
 {
-	if (!pInput->GetControllerMode())
+	if (!psGamepadLegendEnabled || !pInput->GetControllerMode())
 		return;
 
 	xrCriticalSectionGuard guard(csUi);

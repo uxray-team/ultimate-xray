@@ -47,3 +47,7 @@ ENGINE_API extern bool			psGyroscopeInvertX;
 ENGINE_API extern bool			psGyroscopeInvertY;
 
 ENGINE_API extern float			psTouchpadSens;
+
+ENGINE_API extern bool			psGamepadAutoaimEnabled;
+
+ENGINE_API extern bool			psGamepadLegendEnabled;

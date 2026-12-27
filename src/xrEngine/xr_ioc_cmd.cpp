@@ -843,7 +843,11 @@ void CCC_Register()
 	CMD4(CCC_Float,		"gamepad_sens",			&psGamepadSens,		0.1f, 0.8f);
 	CMD2(CCC_Boolean,	"gamepad_invert",		&psGamepadInvert);
 	CMD1(CCC_GamepadPrefixOverride, "gamepad_prefix_override");
-	CMD2(CCC_Boolean, "gamepad_vibration", &CGamepadService::FeedbackMode);
+	CMD2(CCC_Boolean,	"gamepad_vibration",	&CGamepadService::FeedbackMode);
+
+	CMD2(CCC_Boolean,	"gamepad_autoaim",		&psGamepadAutoaimEnabled);
+	
+	CMD2(CCC_Boolean,	"gamepad_legend_enabled",	&psGamepadLegendEnabled);
 
 	CMD2(CCC_Boolean,	"gyroscope_invert_x",		&psGyroscopeInvertX);
 	CMD2(CCC_Boolean,	"gyroscope_invert_y",		&psGyroscopeInvertY);

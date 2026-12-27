@@ -1082,4 +1082,16 @@
 		<text>Password</text>
 		<text_gamepad>$$ACTION_UI_ACTION_1$$ Password</text_gamepad>
 	</string>
+	<string id="ui_mm_gamepad_legend_enabled">
+		<text>Hints for controls</text>
+	</string>
+	<string id="ui_mm_gamepad_autoaim_enabled">
+		<text>Automatic aiming</text>
+	</string>
+	<string id="ui_mm_touchpad">
+		<text>Touchpad</text>
+	</string>
+	<string id="ui_mm_touchpad_sens">
+		<text>Sensitivity</text>
+	</string>
 </string_table>
