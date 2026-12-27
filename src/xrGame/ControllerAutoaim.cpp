@@ -3,6 +3,7 @@
 #include "../xrEngine/CameraBase.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "HUDManager.h"
 
 void CAutoAim::load()
 {
@@ -27,7 +28,7 @@ void CAutoAim::load()
 	heightFraction = READ_IF_EXISTS(pSettings, r_float, "auto_aiming", "height_fraction", 0.7f);
 }
 
-void CAutoAim::look_at_pos_for_aiming(Fvector& dest, const CEntityAlive* pAim)
+void CAutoAim::LookAtPosForAiming(Fvector& dest, const CEntityAlive* pAim)
 {
 	Fbox bbox = pAim->CFORM()->getBBox();
 	Fvector size;
@@ -38,7 +39,7 @@ void CAutoAim::look_at_pos_for_aiming(Fvector& dest, const CEntityAlive* pAim)
 	pAim->XFORM().transform_tiny(dest);
 }
 
-bool CAutoAim::auto_aim_pick_target(CActor* pActor, CActorMemory* pMem, CEntityAlive*& pTarget)
+bool CAutoAim::AutoaimPickTarget(CActor* pActor, CActorMemory* pMem, CEntityAlive*& pTarget)
 {
 	R_ASSERT(pMem);
 	if (pMem->feel_visible.size() == 0)
@@ -79,7 +80,7 @@ bool CAutoAim::auto_aim_pick_target(CActor* pActor, CActorMemory* pMem, CEntityA
 		Fvector camDirF = pCam->Direction();
 		Fvector camPosF = pCam->Position();
 		Fvector posInAimF;
-		look_at_pos_for_aiming(posInAimF, pAlive);
+		LookAtPosForAiming(posInAimF, pAlive);
 
 		// Use doubles here to have more precision
 		Dvector camDir, camPos, posInAim;
@@ -130,8 +131,32 @@ bool CAutoAim::auto_aim_pick_target(CActor* pActor, CActorMemory* pMem, CEntityA
 	return false;
 }
 
-
 bool CAutoAim::PredicateSortTargetEstims(const AutoAimCandidate& t1, const AutoAimCandidate& t2)
 {
 	return (t1.second > t2.second);
+}
+
+collide::rq_result GetPickResult(Fvector pos, Fvector dir, float range, CObject* ignore);
+
+#define AUTOAIM_SLOWDOWN_DISTANCE 5.f
+bool CAutoAim::LookingAtPotentialTarget(CActor* pActor)
+{
+	if (!pActor)
+	{
+		return false;
+	}
+
+	collide::rq_result RQ = HUD().GetCurrentRayQuery();
+	if (!RQ.O)
+	{
+		return false;
+	}
+
+	CEntityAlive* pEntityAlive = RQ.O->cast_entity_alive();
+	if (!pEntityAlive || !pEntityAlive->g_Alive() || !pEntityAlive->is_relation_enemy(pActor))
+	{
+		return false;
+	}
+
+	return true;
 }
