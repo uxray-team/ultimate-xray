@@ -17,7 +17,7 @@
 #include "UIInventoryWnd.h"
 #include "../../xrEngine/string_table.h"
 
-extern ENGINE_API BOOL bShowPauseString;
+extern ENGINE_API bool bShowPauseString;
 
 CUISequenceSimpleItem::~CUISequenceSimpleItem()
 {
