@@ -20,6 +20,7 @@ static void LoadCollection(const char* FileName, xr_vector<shared_str>& Result)
 	if (!Reader)
 	{
 		Msg("! Failed to open animation collection: %s", Path);
+		FS.r_close(Reader);
 		return;
 	}
 
@@ -44,6 +45,124 @@ static void LoadCollection(const char* FileName, xr_vector<shared_str>& Result)
 CStalkerAnimationNames::CStalkerAnimationNames()
 {
 	Load();
+	FillDefaults();
+}
+
+void CStalkerAnimationNames::FillDefaults()
+{
+	if (StateNames.empty())
+	{
+		StateNames.push_back("cr_");
+		StateNames.push_back("norm_");
+		StateNames.push_back("dmg_norm_");
+	}
+
+	if (WeaponNames.empty())
+	{
+		WeaponNames.push_back("0_");
+		WeaponNames.push_back("1_");
+		WeaponNames.push_back("2_");
+		WeaponNames.push_back("3_");
+		WeaponNames.push_back("4_");
+		WeaponNames.push_back("5_");
+		WeaponNames.push_back("6_");
+		WeaponNames.push_back("7_");
+		WeaponNames.push_back("8_");
+		WeaponNames.push_back("9_");
+		WeaponNames.push_back("10_");
+	}
+
+	if (WeaponActionNames.empty())
+	{
+		WeaponActionNames.push_back("draw_");
+		WeaponActionNames.push_back("attack_");
+		WeaponActionNames.push_back("drop_");
+		WeaponActionNames.push_back("holster_");
+		WeaponActionNames.push_back("reload_");
+		WeaponActionNames.push_back("pick_");
+		WeaponActionNames.push_back("aim_");
+		WeaponActionNames.push_back("walk_");
+		WeaponActionNames.push_back("run_");
+		WeaponActionNames.push_back("idle_");
+		WeaponActionNames.push_back("prepare_");
+		WeaponActionNames.push_back("strap_");
+		WeaponActionNames.push_back("unstrap_");
+		WeaponActionNames.push_back("look_beack_ls_");
+		WeaponActionNames.push_back("look_beack_rs_");
+		WeaponActionNames.push_back("escape_");
+	}
+
+	if (MovementNames.empty())
+	{
+		MovementNames.push_back("walk_");
+		MovementNames.push_back("run_");
+		MovementNames.push_back("escape_");
+	}
+
+	if (MovementActionNames.empty())
+	{
+		MovementActionNames.push_back("fwd_");
+		MovementActionNames.push_back("back_");
+		MovementActionNames.push_back("ls_");
+		MovementActionNames.push_back("rs_");
+		MovementActionNames.push_back("0");
+	}
+
+	if (InPlaceNames.empty())
+	{
+		InPlaceNames.push_back("idle_0");
+		InPlaceNames.push_back("idle_1");
+		InPlaceNames.push_back("turn_right_0");
+		InPlaceNames.push_back("turn_left_0");
+		InPlaceNames.push_back("turn_right_1");
+		InPlaceNames.push_back("turn_left_1");
+		InPlaceNames.push_back("jump_begin");
+		InPlaceNames.push_back("jump_idle");
+		InPlaceNames.push_back("jump_end");
+		InPlaceNames.push_back("jump_end_1");
+	}
+
+	if (GlobalNames.empty())
+	{
+		GlobalNames.push_back("damage_");
+		GlobalNames.push_back("escape_");
+		GlobalNames.push_back("dead_stop_");
+		GlobalNames.push_back("hello_");
+
+		GlobalNames.push_back("1_critical_hit_head_");
+		GlobalNames.push_back("1_critical_hit_torso_");
+		GlobalNames.push_back("1_critical_hit_hend_left_");
+		GlobalNames.push_back("1_critical_hit_hend_right_");
+		GlobalNames.push_back("1_critical_hit_legs_left_");
+		GlobalNames.push_back("1_critical_hit_legs_right_");
+
+		GlobalNames.push_back("2_critical_hit_head_");
+		GlobalNames.push_back("2_critical_hit_torso_");
+		GlobalNames.push_back("2_critical_hit_hend_left_");
+		GlobalNames.push_back("2_critical_hit_hend_right_");
+		GlobalNames.push_back("2_critical_hit_legs_left_");
+		GlobalNames.push_back("2_critical_hit_legs_right_");
+
+		GlobalNames.push_back("3_critical_hit_head_");
+		GlobalNames.push_back("3_critical_hit_torso_");
+		GlobalNames.push_back("3_critical_hit_hend_left_");
+		GlobalNames.push_back("3_critical_hit_hend_right_");
+		GlobalNames.push_back("3_critical_hit_legs_left_");
+		GlobalNames.push_back("3_critical_hit_legs_right_");
+
+		GlobalNames.push_back("panic_stand_");
+	}
+
+	if (HeadNames.empty())
+	{
+		HeadNames.push_back("head_idle_0");
+		HeadNames.push_back("head_talk_0");
+	}
+
+	if (TorsoNames.empty())
+	{
+		TorsoNames.push_back("torso_");
+	}
 }
 
 void CStalkerAnimationNames::Load()

@@ -20,6 +20,7 @@ public:
 
 private:
 	void Load();
+	void FillDefaults();
 
 	xr_vector<shared_str> StateNames;
 	xr_vector<shared_str> WeaponNames;
