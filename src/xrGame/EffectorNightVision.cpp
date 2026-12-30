@@ -163,12 +163,6 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 		if (turn_nvg)
 		{
 			turn_nvg = false;
-			if (play_sound)
-			{
-				PlaySounds(eStopSound);
-			}
-
-			m_sounds.StopSound("NightVisionIdleSnd");
 		}
 	}
 	else
@@ -177,15 +171,15 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
 		if (pp)
 		{
 			pp->Stop(factor);
-
-			if (play_sound)
-			{
-				PlaySounds(eStopSound);
-			}
-
-			m_sounds.StopSound("NightVisionIdleSnd");
 		}
 	}
+	if (play_sound)
+	{
+		PlaySounds(eStopSound);
+	}
+
+	m_sounds.StopSound("NightVisionOnSnd");
+	m_sounds.StopSound("NightVisionIdleSnd");
 }
 
 bool CNightVisionEffector::IsActive()
